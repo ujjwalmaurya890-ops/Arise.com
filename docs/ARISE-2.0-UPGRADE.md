@@ -59,14 +59,31 @@ engineering reports in `docs/` and `REPOSITORY-AUDIT.md`.
 - **Verification once fixed:** `npm run test:browser:engineering` reaches the
   responsive sweep and reports zero page errors.
 
-**D2 — Formatting drift in four files. (P3, pre-existing)**
+**D2 — Formatting drift in four files breaks `npm run lint`, so CI is red. (P1, pre-existing)**
 
-`npm run lint` parses 294 files cleanly, then reports Prettier drift in
-`src/boot/mount-stubs.js`, `src/boot/widget-loader.js`,
-`src/saas-widget-enhancer.js` and `scripts/tools/build-widget-chunks.cjs`.
-`git diff --name-only HEAD` confirms none of them is touched by this pass.
-Left alone deliberately: reformatting the widget loader in the same commit as a
-feature change would put 4 unrelated files into the review diff.
+- **Location:** `scripts/check-syntax.cjs` (the `lint` script), which parses
+  294 files cleanly and then runs `prettier --check`.
+- **Evidence:** `npm run lint` **exits 1**, naming `src/boot/mount-stubs.js`,
+  `src/boot/widget-loader.js`, `src/saas-widget-enhancer.js` and
+  `scripts/tools/build-widget-chunks.cjs`. `git diff --name-only
+  origin/main..HEAD -- <those paths>` is empty, so none of them is touched by
+  this pass. A clean worktree of the base commit `e037c16` exits 1 on the same
+  four files, which makes this pre-existing rather than inferred.
+- **User impact:** the `verify` workflow (`.github/workflows/secure-sync.yml`)
+  runs `npm run lint` as its second step, so **CI fails at ~29 s before reaching
+  the Firestore emulator or any browser check**. `main` is red at the same step:
+  the PR #39 and PR #38 merge runs failed in ~35 s and ~32 s, both too fast to
+  have reached those steps.
+- **Severity note:** this was first recorded here as P3 "cosmetic drift". That
+  was wrong — an exit code of 1 on a CI step is a build blocker for every PR,
+  not a style nit, so it is P1.
+- **Recommended fix:** `npx prettier --write` on those four files, as its own
+  commit. Not applied in this pass: it reformats `src/boot/widget-loader.js`,
+  the boot-critical protected-runtime loader, and burying that inside a feature
+  commit would make the diff harder to review. It is a one-command change and
+  should be the next commit on `main`.
+- **Verification once fixed:** `npm run lint` exits 0 and the `verify` job
+  reaches the emulator and browser steps.
 
 **D3 — Emoji audit reports shipped UI glyphs. (P3, pre-existing)**
 
@@ -217,7 +234,7 @@ No existing key, schema version or migration was modified.
 | --- | --- |
 | `npm ci` | 275 packages, exit 0 |
 | `npm test` | **exit 0** — 96 test files (baseline 93), cloud TAP **72/72** and **4/4**, 0 failures |
-| `npm run lint` | Syntax OK: 294 files parse. Prettier drift in 4 pre-existing files (D2); none of them touched here |
+| `npm run lint` | **exit 1** — syntax OK (294 files parse), then `prettier --check` reports drift in 4 pre-existing files (D2). None of them is touched here, and the base commit fails identically |
 | `npm run build` | `dist/` built; offline shell revision stamped; Firebase Auth bundle 168 KiB |
 | `npm run audit:storage` | 186 constant keys across 175 script inputs, no unknown keys |
 | `npm run check:emojis` | exit 0; none of the new files listed (D3 is pre-existing) |
@@ -342,5 +359,9 @@ was migrated or rewritten. If the keys must be dropped as well, remove them from
 4. **The coach does not yet use the mistake journal's own text.** Only category
    counts are sent, by design; a user-opt-in "include my notes" toggle would
    need an explicit privacy decision before shipping.
-5. **D2/D3 (formatting drift, emoji audit)** remain open by choice; both are
-   repo-wide cleanups that belong in their own commits.
+5. **D2 is the one that blocks CI.** `npm run lint` exits 1 on four
+   pre-existing drifted files, so the `verify` workflow dies at its second step
+   for this branch *and* for `main`. One `prettier --write` commit fixes it and
+   unblocks the emulator and browser steps for every future PR.
+6. **D3 (emoji audit)** remains open by choice; it is advisory (exit 0) and
+   repo-wide.

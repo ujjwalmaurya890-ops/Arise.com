@@ -62,8 +62,17 @@ Rules that keep this coherent:
   `storage-schema.js`, one entry in `storage-keys.js`, and a passing
   `npm run audit:storage`.
 - **Read-only views never write.** Modules such as `src/progress-overview.js`,
-  `src/study-horizon.js` and `src/analytics-integrity.js` read other widgets'
-  stores and own no key (analytics-integrity documents its own).
+  `src/study-horizon.js`, `src/analytics-integrity.js` and
+  `src/command-center.js` read other widgets' stores and own no key
+  (analytics-integrity documents its own). A module that composes other modules'
+  public APIs — the command center calls `AriseNotifications`, `AriseDayPlan`,
+  `AriseHorizon`, `AriseProgress`, `AriseCalendar` and `AriseCoach` — must not
+  read their stores directly, or it can drift out of agreement with them.
+- **Derived state is not stored.** `src/academic-calendar-widget.js` owns
+  `arise-academic-calendar-v1` for the events a student adds by hand and derives
+  everything else on every render from `AriseNotifications.list()`; it has no
+  second reader for the exam, hackathon, placement or task stores. Copying
+  derived rows into a store creates a second source of truth that can go stale.
 - **Never invent user data.** Widgets that ship sample rows (attendance, CGPA)
   must be distinguishable from real data by readers; `progress-overview` ignores
   store-shaped demos for exactly this reason.
@@ -77,8 +86,15 @@ DOM through two contracts:
   route renders. `src/mount-safety.js` wraps them so a throwing widget renders a
   contained error state instead of a blank route.
 - Self-mounting modules — newer modules (notification center, day plan, focus
-  audit, study horizon, progress overview, accessibility audit, PWA status)
-  observe the DOM and mount a single card into the current route stack.
+  audit, study horizon, progress overview, accessibility audit, PWA status,
+  academic calendar, learning coach, command center) observe the DOM and mount a
+  single card into the current route stack.
+
+A self-mounting card must **append** to the stack, not insert at the top. These
+cards mount after the React shell has painted, so anything placed above existing
+content pushes it down and shows up as layout shift: inserting the command center
+first measured CLS 0.089 at 1440px and 0.42 at 390px against a 0.002 baseline,
+and appending brought it back to baseline. `npm run test:performance` is the check.
 
 A host is looked up as the route's own stack (`.space-y-6` on Dashboard and
 Achievements, `.space-y-5` on Exam Tracker). New modules should follow the

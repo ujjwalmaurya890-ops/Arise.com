@@ -7,10 +7,12 @@
   var keys = [
     "achievements",
     "appSettings",
+    "arise-academic-calendar-v1",
     "arise-ai-career-mentor-ai-cache-v1",
     "arise-ai-career-mentor-snapshots-v1",
     "arise-widget-retry-v1",
     "arise-ai-connect-v2",
+    "arise-ai-learning-coach-v1",
     "arise-aptitude-log-v1",
     "arise-aptitude-summary-v1",
     "arise-attendance-ai-insight-v1",

@@ -6,6 +6,44 @@ them.
 
 ## Unreleased
 
+### Arise 2.0 integration layer (2026-11-29)
+
+Three composition modules that connect the widgets that already own the data.
+Full audit, measurements and rollback plan in `docs/ARISE-2.0-UPGRADE.md`.
+
+- **Student Command Center** (`src/command-center.js`, Dashboard): one ranked
+  answer to "what should I do first, and why?" — ten signals bucketed
+  now/today/week/watch, each carrying the value and the store it came from.
+  Reads only from `AriseNotifications`, `AriseDayPlan`, `AriseHorizon`,
+  `AriseProgress`, `AriseCalendar` and `AriseCoach`; owns no storage key and
+  writes nothing.
+- **Smart Academic Calendar** (`src/academic-calendar-widget.js`, Dashboard):
+  day/week/month views over existing exams, hackathon deadlines, interviews,
+  dated tasks and due revision cards, plus events the student adds by hand.
+  Conflict detection separates clock overlaps from whole-day collisions. New
+  audited key `arise-academic-calendar-v1` holds manual events only — derived
+  events are never copied in, and the module has no second reader for any
+  feature store.
+- **AI Learning Coach** (`src/ai-learning-coach-widget.js`, Learning and DSA
+  Tracker): weak topics, a weekly plan, practice questions and concept
+  explanations, built on the existing `__ariseAI` → `/api/ai-ask` path so the
+  approved-account check, rate limit and token cap stay server-side. Weak topics
+  and the weekly plan are deterministic and work with no AI at all; prompts
+  carry only aggregates and 40-character labels, so note bodies, links and
+  addresses cannot reach the model; a failing or missing AI service says so
+  instead of fabricating an answer. New audited key
+  `arise-ai-learning-coach-v1` caches answers against an evidence digest.
+- **Notification aggregator:** `AriseNotifications.list()` accepts an optional
+  `windows` argument to widen the per-source look-ahead for callers that need a
+  longer horizon than the panel. Defaults are unchanged, so the panel's own
+  output is identical.
+
+Layout-shift note: an earlier revision of the command center inserted its card at
+the top of the dashboard stack and measured CLS 0.089 (1440px) / 0.42 (390px)
+against a 0.002 baseline, because the card mounts after the shell has painted.
+It now appends like every other self-mounting card, and
+`tests/test-command-center.cjs` asserts the append.
+
 ### Security, reliability and portability pass (2026-11-22)
 
 Ranked hardening work, applied in order.

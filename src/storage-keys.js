@@ -718,6 +718,22 @@
         sensitive: !1
       },
       {
+        key: "arise-ai-learning-coach-v1",
+        owner: "src/ai-learning-coach-widget.js",
+        description:
+          "AI Learning Coach: cached model answers (text, mode, subject, model, timestamp, evidence digest) and the panel's own preference. The cache is keyed by a digest of the evidence snapshot, so advice recorded against older data is never served as current. No other widget's data is copied in — the evidence snapshot is rebuilt from the owning stores on every render.",
+        schemaVersion: 1,
+        sensitive: !1
+      },
+      {
+        key: "arise-academic-calendar-v1",
+        owner: "src/academic-calendar-widget.js",
+        description:
+          "Smart Academic Calendar: events the user adds by hand (title, date, optional start/end time, category, note) plus its own view preferences. Automatic entries — exams, hackathon deadlines, interviews, dated tasks and due revision cards — are derived on every render from AriseNotifications.list() and are never copied into this store.",
+        schemaVersion: 1,
+        sensitive: !1
+      },
+      {
         key: "arise-day-plan-v1",
         owner: "src/day-plan.js",
         description:

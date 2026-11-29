@@ -21,7 +21,14 @@
 
    Public API (window.AriseNotifications)
    --------------------------------------
-   list({ now, withinDays })  -> [{ id, kind, title, detail, due, tone, route, source, read }]
+   list({ now, withinDays, windows })
+                              -> [{ id, kind, title, detail, due, tone, route, source, read }]
+                                 `windows` widens the per-source look-ahead
+                                 ({ exam, hackathon, placement, task, revision }
+                                 in days) for consumers that need a longer
+                                 horizon than the panel — the academic calendar
+                                 does. Defaults are unchanged, so the panel
+                                 itself is unaffected.
    unreadCount()              -> number
    markRead(id) / markAllRead()
    open() / close()
@@ -71,6 +78,29 @@
   }
 
   var DAY = 86400000;
+
+  // Per-source look-ahead, in days. These defaults are exactly what the
+  // notification panel has always used, so the panel's output is unchanged.
+  // The academic calendar passes a wider window (see academic-calendar-widget)
+  // so a month view can render the same records instead of re-reading and
+  // re-normalising every feature store a second time.
+  var DEFAULT_WINDOWS = Object.freeze({
+    exam: 30,
+    hackathon: 30,
+    placement: 21,
+    task: 7,
+    revision: 0
+  });
+
+  function windowsFor(windows) {
+    var out = {};
+    Object.keys(DEFAULT_WINDOWS).forEach(function (name) {
+      var value = windows && Number(windows[name]);
+      out[name] =
+        Number.isFinite(value) && value >= 0 ? Math.min(365, value) : DEFAULT_WINDOWS[name];
+    });
+    return out;
+  }
 
   function toUTC(dayKey) {
     if (!dayKey) return null;
@@ -129,8 +159,9 @@
     return exam && (exam.examDate || exam.date);
   }
 
-  function collect(now) {
+  function collect(now, windows) {
     var out = [];
+    var w = windowsFor(windows);
     var today = new Date(now);
     var dayStart = Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate());
 
@@ -144,7 +175,7 @@
       if (stamp === null) return;
       var days = daysBetween(dayStart, stamp);
       // A passed exam is not actionable; the tracker shows its own history.
-      if (days < 0 || days > 30) return;
+      if (days < 0 || days > w.exam) return;
       out.push(
         item({
           id: "exam:" + (exam.id || exam.title || exam.examName) + ":" + days,
@@ -177,7 +208,7 @@
       var stamp = normalize(entry.registrationDeadline || entry.deadline || entry.regDeadline);
       if (stamp === null) return;
       var days = daysBetween(dayStart, stamp);
-      if (days < 0 || days > 30) return;
+      if (days < 0 || days > w.hackathon) return;
       out.push(
         item({
           id: "hackathon:" + (entry.id || entry.name) + ":" + days,
@@ -211,7 +242,7 @@
       var stamp = normalize(app.interviewDate || app.deadline || app.nextRoundDate);
       if (stamp === null) return;
       var days = daysBetween(dayStart, stamp);
-      if (days < 0 || days > 21) return;
+      if (days < 0 || days > w.placement) return;
       out.push(
         item({
           id: "placement:" + (app.id || app.company) + ":" + days,
@@ -250,7 +281,7 @@
         var stamp = normalize(task.dueDate || task.due || task.date);
         if (stamp === null) return;
         var days = daysBetween(dayStart, stamp);
-        if (days < -1 || days > 7) return;
+        if (days < -1 || days > w.task) return;
         out.push(
           item({
             id: "task:" + store.key + ":" + (task.id || task.title) + ":" + days,
@@ -290,7 +321,7 @@
         var stamp = normalize(card && (card.due || card.nextReview || card.dueAt));
         if (stamp === null) return;
         var days = daysBetween(dayStart, stamp);
-        if (days > 0) return; // revision is only "due" once the date arrives
+        if (days > w.revision) return; // revision is only "due" once the date arrives
         count += 1;
         out.push(
           item({
@@ -322,7 +353,7 @@
     var now = typeof opts.now === "number" ? opts.now : Date.now();
     var withinDays = typeof opts.withinDays === "number" ? opts.withinDays : 30;
     var read = readState();
-    var items = collect(now)
+    var items = collect(now, opts.windows)
       .filter(function (entry) {
         return entry.days <= withinDays;
       })

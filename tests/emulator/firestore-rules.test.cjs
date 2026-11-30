@@ -4,10 +4,16 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const host = process.env.FIRESTORE_EMULATOR_HOST;
+const emulatorRequired = process.env.REQUIRE_FIRESTORE_EMULATOR === "1";
 
 test(
   "real Firestore rules and trusted API transactions (emulator required)",
-  { skip: !host && "No running Firestore emulator. This is NOT a passed authorization test." },
+  {
+    skip:
+      !host && !emulatorRequired
+        ? "No running Firestore emulator. This is NOT a passed authorization test."
+        : false
+  },
   async t => {
     assert.match(
       host,

@@ -9,12 +9,12 @@ jobs:
   verify:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: '22'
           cache: npm
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@dded0888837ed1f317902acf8a20df0ad188d165 # v4.5.0
         with:
           distribution: temurin
           java-version: '21'
@@ -24,6 +24,8 @@ jobs:
       - run: npm test
       - run: npm audit --audit-level=high
       - name: Actual Firestore rules and transaction tests
+        env:
+          REQUIRE_FIRESTORE_EMULATOR: "1"
         run: npx --yes firebase-tools@15.1.0 emulators:exec --only firestore --project demo-arise-security "npm run test:rules"
       - name: Chromium dashboard, migration transport and second-device checks
         run: |

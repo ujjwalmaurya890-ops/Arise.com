@@ -17,6 +17,46 @@ const { adapt } = require(path.join(root, "api/_netlify-adapter.cjs"));
   const { CONTENT_SECURITY_POLICY } = require(path.join(root, "server/http-policy.cjs"));
   const cspHeader = vercel.headers[0].headers.find(h => h.key === "Content-Security-Policy");
   assert.equal(cspHeader.value, CONTENT_SECURITY_POLICY);
+  // Cache policy must stay aligned with netlify.toml/server/http-policy.cjs:
+  // fixed-name bundles revalidate; only generated chunk/font/sound assets are immutable.
+  const cacheRules = new Map(
+    vercel.headers
+      .map(rule => [
+        rule.source,
+        rule.headers.find(h => h.key.toLowerCase() === "cache-control")?.value
+      ])
+      .filter(([, value]) => value)
+  );
+  for (const [source, value] of [
+    ["/index.html", "no-cache, no-store, must-revalidate"],
+    ["/service-worker.js", "no-cache, no-store, must-revalidate"],
+    ["/assets/chunks/:path*", "public, max-age=31536000, immutable"],
+    ["/assets/fonts/:path*", "public, max-age=31536000, immutable"],
+    ["/assets/sounds/:path*", "public, max-age=31536000, immutable"],
+    ["/assets/*.json", "public, max-age=60, must-revalidate"],
+    ["/src/:path*", "public, max-age=60, must-revalidate"],
+    ["/styles/:path*", "public, max-age=60, must-revalidate"],
+    ["/assets/cloud-auth.js", "no-cache, must-revalidate"],
+    ["/:path*.js", "public, max-age=60, must-revalidate"],
+    ["/:path*.css", "public, max-age=60, must-revalidate"],
+    ["/manifest.webmanifest", "no-cache, must-revalidate"],
+    ["/api/:path*", "no-store, private"]
+  ])
+    assert.equal(cacheRules.get(source), value, "Vercel cache policy for " + source);
+  const netlify = fs.readFileSync(path.join(root, "netlify.toml"), "utf8");
+  for (const [route, cache] of [
+    ["/index.html", "no-cache, no-store, must-revalidate"],
+    ["/service-worker.js", "no-cache, no-store, must-revalidate"],
+    ["/assets/chunks/*", "public, max-age=31536000, immutable"],
+    ["/assets/fonts/*", "public, max-age=31536000, immutable"],
+    ["/assets/sounds/*", "public, max-age=31536000, immutable"],
+    ["/assets/*.json", "public, max-age=60, must-revalidate"],
+    ["/api/*", "no-store, private"]
+  ]) {
+    const section = netlify.split(`for = "${route}"`)[1]?.split("[[headers]]")[0] || "";
+    assert.ok(section, "Netlify header rule exists for " + route);
+    assert.ok(section.includes(`Cache-Control = "${cache}"`), "Netlify cache policy for " + route);
+  }
   // Routing shape: API rewrite first, and the SPA fallback must never shadow
   // real assets (a 200 HTML response cached as JavaScript breaks the app).
   const rewrites = vercel.rewrites || [];

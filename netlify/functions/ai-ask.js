@@ -20,11 +20,9 @@ const FETCH_TIMEOUT_MS = 20000;
 const { authorize } = require("../../server/access.cjs");
 const { getServices } = require("../../server/firebase.cjs");
 const { fail } = require("../../server/http.cjs");
-const { createRateLimiter } = require("../../server/rate-limit.cjs");
-// Per-UID abuse bound (per lambda instance). Without this, any approved
-// identity could loop this endpoint and spend the Anthropic budget
-// unboundedly. Env-tunable; defaults are generous for legitimate use.
-const aiLimiter = createRateLimiter();
+const { consumeFirestoreQuota } = require("../../server/rate-limit.cjs");
+// Shared per-UID quotas are committed atomically in Firestore, so scaling the
+// function across instances does not multiply the configured request budget.
 const AI_RATE_LIMIT =
   Number(process.env.ARISE_AI_RATE_LIMIT) > 0 ? Number(process.env.ARISE_AI_RATE_LIMIT) : 120;
 const AI_DAILY_LIMIT =
@@ -56,23 +54,6 @@ exports.handler = async function (event) {
   if (event.httpMethod !== "POST") {
     return respond(405, { error: "Method not allowed." });
   }
-  const uid = (actor && actor.identity && actor.identity.uid) || "anonymous";
-  const minute = aiLimiter.check("ai:" + uid, AI_RATE_LIMIT, 60 * 1000);
-  const daily = aiLimiter.check("ai-daily:" + uid, AI_DAILY_LIMIT, 24 * 60 * 60 * 1000);
-  if (!minute.allowed || !daily.allowed) {
-    return {
-      statusCode: 429,
-      headers: {
-        "Content-Type": "application/json; charset=utf-8",
-        "Cache-Control": "no-store, private",
-        "X-Content-Type-Options": "nosniff",
-        "Referrer-Policy": "no-referrer",
-        "Retry-After": String(Math.max(minute.retryAfter, daily.retryAfter))
-      },
-      body: JSON.stringify({ error: "AI rate limit exceeded. Please wait and try again." })
-    };
-  }
-
   const apiKey = process.env.ANTHROPIC_API_KEY;
   if (!apiKey) {
     return respond(500, {
@@ -112,6 +93,34 @@ exports.handler = async function (event) {
   if (!prompt.trim()) return respond(400, { error: "Missing prompt." });
   if (system.length > MAX_CHARS || prompt.length > MAX_CHARS) {
     return respond(400, { error: "Request too large." });
+  }
+
+  // Charge only requests that pass local validation; malformed input should not
+  // consume the user's provider budget. The transaction is still before any
+  // upstream call, so concurrent instances cannot exceed the shared cap.
+  const uid = actor && actor.identity && actor.identity.uid;
+  let quota;
+  try {
+    quota = await consumeFirestoreQuota(getServices().db, uid, [
+      { key: "ai-minute", limit: AI_RATE_LIMIT, windowMs: 60 * 1000 },
+      { key: "ai-daily", limit: AI_DAILY_LIMIT, windowMs: 24 * 60 * 60 * 1000 }
+    ]);
+  } catch (error) {
+    console.error("[ai-ask] quota store unavailable", error && error.message);
+    return respond(503, { error: "AI service is temporarily unavailable. Please try again." });
+  }
+  if (!quota.allowed) {
+    return {
+      statusCode: 429,
+      headers: {
+        "Content-Type": "application/json; charset=utf-8",
+        "Cache-Control": "no-store, private",
+        "X-Content-Type-Options": "nosniff",
+        "Referrer-Policy": "no-referrer",
+        "Retry-After": String(quota.retryAfter)
+      },
+      body: JSON.stringify({ error: "AI rate limit exceeded. Please wait and try again." })
+    };
   }
 
   const controller = new AbortController();

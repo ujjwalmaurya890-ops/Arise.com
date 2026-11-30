@@ -32,14 +32,29 @@ require.cache[accessPath] = {
   exports: {
     authorize: async () => {
       if (stubs.authError) throw stubs.authError;
+      return { identity: { uid: "test-user" } };
     }
+  }
+};
+const quotaDocs = new Map();
+const fakeDb = {
+  doc: path => ({ path }),
+  async runTransaction(callback) {
+    const writes = [];
+    const tx = {
+      get: async ref => ({ exists: quotaDocs.has(ref.path), data: () => quotaDocs.get(ref.path) }),
+      set: (ref, data) => writes.push([ref.path, data])
+    };
+    const result = await callback(tx);
+    for (const [path, data] of writes) quotaDocs.set(path, data);
+    return result;
   }
 };
 require.cache[firebasePath] = {
   id: firebasePath,
   filename: firebasePath,
   loaded: true,
-  exports: { getServices: () => ({}) }
+  exports: { getServices: () => ({ db: fakeDb }) }
 };
 delete require.cache[functionPath];
 const { handler } = require("../../netlify/functions/ai-ask.js");
@@ -60,6 +75,7 @@ after(() => {
   if (realFirebase) require.cache[firebasePath].exports = realFirebase;
 });
 beforeEach(() => {
+  quotaDocs.clear();
   stubs.authError = null;
   upstream = async () => ({
     ok: true,
@@ -117,6 +133,7 @@ test("malformed JSON, missing prompt and oversized payloads are rejected as 400"
   assert.equal(noPrompt.statusCode, 400);
   const huge = await handler(post({ prompt: "x".repeat(6001) }));
   assert.equal(huge.statusCode, 400);
+  assert.equal(quotaDocs.size, 0, "invalid input must not consume AI quota");
 });
 
 test("happy path: allow-listed model, capped maxTokens, trimmed text and no-store headers", async () => {
@@ -267,11 +284,10 @@ test("malformed or blank provider content is an explicit 502, never a false succ
   }
 });
 
-test("per-UID rate limit returns 429 with Retry-After after the budget is exhausted", async () => {
-  // The limiter is module-scoped; use a fresh uid via the auth stub is not
-  // available here, so exhaust the shared 'anonymous' bucket is fragile.
-  // Instead assert the limiter wiring exists and defaults are sane.
-  assert.match(source, /createRateLimiter/);
-  assert.match(source, /ARISE_AI_RATE_LIMIT/);
-  assert.match(source, /Retry-After/);
+test("shared per-UID quota returns 429 with Retry-After after the minute budget is exhausted", async () => {
+  for (let i = 0; i < 120; i++)
+    assert.equal((await handler(post({ prompt: "hi" }))).statusCode, 200);
+  const blocked = await handler(post({ prompt: "over budget" }));
+  assert.equal(blocked.statusCode, 429);
+  assert.ok(Number(blocked.headers["Retry-After"]) > 0);
 });

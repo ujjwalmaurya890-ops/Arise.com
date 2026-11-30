@@ -381,8 +381,10 @@
     }
     var urgent = expedite || Date.now() < urgentUntil;
     var gap;
-    if (urgent || !coreDone) gap = 0; // startup chunks run back to back
-    else if (Date.now() - lastInteractionAt < 2000) gap = 2500; // user is working
+    if (urgent || !coreDone)
+      gap = 0; // startup chunks run back to back
+    else if (Date.now() - lastInteractionAt < 2000)
+      gap = 2500; // user is working
     else gap = BACKGROUND_GAP;
     idleHandle = "pending";
     function run() {

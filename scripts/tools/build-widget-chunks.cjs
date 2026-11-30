@@ -114,7 +114,8 @@ const mountChunks = {};
 for (const f of files) {
   const src = srcMap.get(f);
   const chunk = fileChunk.get(f);
-  for (const m of src.matchAll(/window\.(__mount[A-Za-z0-9_]+)\s*=(?!=)/g)) mountChunks[m[1]] = chunk;
+  for (const m of src.matchAll(/window\.(__mount[A-Za-z0-9_]+)\s*=(?!=)/g))
+    mountChunks[m[1]] = chunk;
 }
 const coreChunks = chunkUrls.slice(0, Math.min(CORE_CHUNKS, chunkUrls.length));
 if (!Object.keys(mountChunks).length) throw new Error("no window.__mountX hooks found");
@@ -151,5 +152,9 @@ console.log(
 );
 groups.forEach((g, i) => console.log(chunkUrls[i], g.length + " files"));
 console.log(
-  "startup chunks: " + coreChunks.length + " (" + Object.keys(mountChunks).length + " mount hooks mapped)"
+  "startup chunks: " +
+    coreChunks.length +
+    " (" +
+    Object.keys(mountChunks).length +
+    " mount hooks mapped)"
 );

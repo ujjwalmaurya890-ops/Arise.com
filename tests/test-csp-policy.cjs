@@ -197,7 +197,13 @@ const CONNECT_JUSTIFICATIONS = {
     pkg: "firebase",
     importedBy: "src/cloud/auth-entry.js"
   },
-  "api.open-meteo.com": { kind: "literal" }
+  "api.open-meteo.com": { kind: "literal" },
+  // blob: is a same-origin scheme, not an external host. The local-files and
+  // certificates widgets create blob: URLs from stored attachment bytes for the
+  // sandboxed PDF preview, and the engineering gate reads them back to verify
+  // the MIME type. It grants no external network access (worker-src already
+  // allows blob: for the same reason).
+  "blob:": { kind: "scheme", evidence: "createObjectURL" }
 };
 
 test("connect-src does not over-grant: every host is justified by committed source", () => {
@@ -226,6 +232,14 @@ test("connect-src does not over-grant: every host is justified by committed sour
       assert.ok(
         corpus.includes(host),
         "connect-src grants " + host + " but no committed source references it"
+      );
+      continue;
+    }
+
+    if (rule.kind === "scheme") {
+      assert.ok(
+        corpus.includes(rule.evidence),
+        "connect-src grants the " + host + " scheme but no committed source uses " + rule.evidence
       );
       continue;
     }
@@ -268,6 +282,16 @@ test("the page cannot be framed, base-tag hijacked, or plugin-embedded", () => {
   );
   assert.ok(d["object-src"], "object-src must be set to 'none'");
   assert.deepEqual(d["object-src"], ["'none'"]);
+});
+
+test("frame-src allows only the sandboxed same-origin blob: PDF preview", () => {
+  // The local-files / certificates widgets preview a stored PDF in a sandboxed
+  // iframe (sandbox="allow-scripts", no allow-same-origin) whose src is a
+  // same-origin blob: URL. frame-src must allow exactly 'self' + blob: — no
+  // remote origin may be framed, and frame-ancestors 'none' still prevents the
+  // dashboard itself from being framed.
+  const frame = d["frame-src"] || [];
+  assert.deepEqual(frame, ["'self'", "blob:"], "frame-src must stay 'self' + blob:");
 });
 
 test("form-action and worker/manifest sources are constrained", () => {

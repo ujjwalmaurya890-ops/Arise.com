@@ -154,8 +154,7 @@
           }
         }
         if (!already) queue.push(item);
-        if (typeof window.__ariseLoadForMount === "function")
-          window.__ariseLoadForMount(item.name);
+        if (typeof window.__ariseLoadForMount === "function") window.__ariseLoadForMount(item.name);
         if (typeof window.__ariseRetryWidgetScripts === "function") {
           window.__ariseRetryWidgetScripts();
         } else if (typeof window.__ariseFlushMounts === "function") {
@@ -174,9 +173,11 @@
       // arrive with the screen that needs them instead of all at startup. Only
       // report a failure when that chunk is known to have failed, or when the
       // whole widget set has settled and this hook has no chunk at all.
-      var chunk = typeof window.__ariseMountChunk === "function" ? window.__ariseMountChunk(name) : null;
+      var chunk =
+        typeof window.__ariseMountChunk === "function" ? window.__ariseMountChunk(name) : null;
       var chunkFailed =
-        typeof window.__ariseMountChunkFailed === "function" && window.__ariseMountChunkFailed(name);
+        typeof window.__ariseMountChunkFailed === "function" &&
+        window.__ariseMountChunkFailed(name);
       // No chunk mapping at all = an optional panel this build does not ship
       // (see UNAVAILABLE_MOUNTS). Waiting for every chunk to be attempted would
       // leave those as endless skeletons on data-saver connections, where the

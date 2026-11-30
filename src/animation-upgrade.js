@@ -1185,24 +1185,13 @@
   }
 
   // -- 8.4 theme-switch coordination ----------------------------------------
-  // The theme system already marks <html data-theme-switching> for ~120ms.
-  // During that window the engine suspends its own observers so a re-render
-  // caused by the palette change cannot replay entrances.
-
-  var themeObserver = null;
-
-  function watchThemeSwitches() {
-    if (typeof MutationObserver !== "function") return;
-    themeObserver = new MutationObserver(function () {
-      // A theme flip invalidates cached geometry only; keep the value caches
-      // (they store *data* values, which the theme never changes).
-      lastRouteHeading = lastRouteHeading;
-    });
-    themeObserver.observe(docEl, {
-      attributes: true,
-      attributeFilter: ["data-theme", "data-theme-mode"]
-    });
-  }
+  // The theme system marks <html data-theme-switching> for ~120ms and only
+  // colour-bearing properties transition (styles/design-system.css). The engine
+  // keeps no cached geometry — every scan reads fresh rects — and its value
+  // caches store data values the theme never changes, so a theme flip needs no
+  // engine reaction. A previous MutationObserver here only performed a self-
+  // assignment (lastRouteHeading = lastRouteHeading); it was removed as dead
+  // work that fired on every theme switch.
 
   // -- 8.5 cursor illumination (opt-in, desktop + full motion only) ----------
   // One delegated pointermove listener on the dashboard, writes a single CSS
@@ -1351,11 +1340,20 @@
    */
   function flashSuccess(btn, label) {
     if (!btn) return;
-    if (label) btn.textContent = label;
+    if (label) {
+      // Remember the real label so the flash can restore it. Previously this
+      // read __uxaPreFlashLabel without ever assigning it, so a labelled flash
+      // permanently overwrote the button text.
+      btn.__uxaPreFlashLabel = btn.textContent;
+      btn.textContent = label;
+    }
     btn.setAttribute("data-uxa-success", "true");
     setTimeout(function () {
       btn.removeAttribute("data-uxa-success");
-      if (label && btn.__uxaPreFlashLabel) btn.textContent = btn.__uxaPreFlashLabel;
+      if (label && typeof btn.__uxaPreFlashLabel === "string") {
+        btn.textContent = btn.__uxaPreFlashLabel;
+        delete btn.__uxaPreFlashLabel;
+      }
     }, 1400);
   }
 
@@ -1403,8 +1401,7 @@
       }
     });
 
-    // 4. Theme + mode.
-    watchThemeSwitches();
+    // 4. Mode + cursor illumination (theme switches need no engine reaction).
     bindCursorGlow();
     applyMotionState();
 

@@ -296,8 +296,7 @@
     });
 
     bar.querySelector("#arise-subbar-chips").addEventListener("click", function (ev) {
-      var chip =
-        ev.target && ev.target.closest ? ev.target.closest("[data-arise-jump-idx]") : null;
+      var chip = ev.target && ev.target.closest ? ev.target.closest("[data-arise-jump-idx]") : null;
       if (!chip) return;
       var idx = Number(chip.getAttribute("data-arise-jump-idx"));
       var curList = discoverWidgets(getMain());
@@ -322,7 +321,6 @@
     hdr.insertAdjacentElement("afterend", bar);
     return bar;
   }
-
 
   function syncEnhancementsCore() {
     var mainEl = getMain();

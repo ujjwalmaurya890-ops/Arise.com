@@ -8,10 +8,19 @@
 // style-src keeps 'unsafe-inline' because widgets set style attributes and
 // index.html ships <style> blocks; CSS injection is a far smaller privilege
 // than script execution, and removing it would require a full style refactor.
+// frame-src 'self' blob: — the local-files and certificates widgets preview a
+//   user-uploaded PDF in a sandboxed <iframe sandbox="allow-scripts"> whose src
+//   is a same-origin blob: URL they create from the stored bytes. Without an
+//   explicit frame-src the iframe fell back to default-src 'self' and the
+//   preview never loaded. blob: is same-origin (no external grant) and the
+//   frame has no allow-same-origin, so it cannot reach the parent's data.
+// connect-src blob: — lets the app (and the engineering gate) read back the
+//   same-origin blob: URLs it creates to verify the previewed MIME type. Like
+//   worker-src blob: already allowed, this grants no external network access.
 const CONTENT_SECURITY_POLICY =
-  "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; " +
+  "default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'self' blob:; frame-ancestors 'none'; form-action 'self'; " +
   "script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self' data:; " +
-  "media-src 'self' blob: data:; connect-src 'self' https://identitytoolkit.googleapis.com " +
+  "media-src 'self' blob: data:; connect-src 'self' blob: https://identitytoolkit.googleapis.com " +
   "https://securetoken.googleapis.com https://api.open-meteo.com; worker-src 'self' blob:; manifest-src 'self'";
 
 const DEPLOYMENT_SECURITY_HEADERS = Object.freeze({

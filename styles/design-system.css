@@ -138,10 +138,16 @@
   --elevation-2: var(--shadow-md);
   --elevation-3: var(--shadow-md);
   --elevation-4: var(--shadow-lg);
-  --motion-fast: 140ms;
-  --motion-standard: 180ms;
-  --motion-slow: 240ms;
-  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  /* Motion timing is owned by styles/animation-upgrade.css (the single source
+     of truth). This sheet loads AFTER it, so re-declaring raw values here used
+     to silently override the unified ladder (--motion-fast resolved to 140ms
+     instead of 120ms, --motion-standard to 180ms instead of 200ms). Keep the
+     legacy names working as aliases that defer to the central tokens, with the
+     old constants only as fallbacks for contexts that load this sheet alone.
+     --motion-fast and --ease-standard are intentionally NOT re-declared here:
+     animation-upgrade.css owns them. */
+  --motion-standard: var(--motion-normal, 180ms);
+  --motion-slow: var(--motion-enter, 240ms);
 }
 
 html[data-theme-mode="light"] {

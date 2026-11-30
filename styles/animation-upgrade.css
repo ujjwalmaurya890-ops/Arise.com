@@ -13,8 +13,10 @@
    - §10 shared interaction vocabulary (cards, buttons, nav, inputs, toasts)
    - §11 theme-aware ambient atmosphere (grid + aurora, fully static by design)
    - §12 scoped, opt-in decorative motion (replaces substring kill-switches)
-   Loaded after design-system.css so the tokens here are the effective ones;
-   design-system.css keeps its own names working through the aliases below.
+   This sheet is the single source of truth for motion timing. It loads BEFORE
+   design-system.css in index.html; design-system.css keeps its legacy names
+   (--motion-standard / --motion-slow) working by aliasing the tokens below
+   instead of re-declaring raw values, so cascade order cannot drift the ladder.
    ========================================================================== */
 
 /* --------------------------------------------------------------------------

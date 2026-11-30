@@ -76,6 +76,18 @@ const routes = [
     page.on("pageerror", error => report.errors.push(error.message));
     page.on("request", request => requests.push(new URL(request.url()).pathname));
     await openDashboard(page);
+    // Chunk integrity, not boot timing: since the 2026-11-22 route-scoped
+    // scheduler, only the 3 core chunks execute at dashboard boot and the rest
+    // stream in paced during idle. __ariseExpedite() is the documented
+    // verification hook that pulls the full payload; wait for it to settle so
+    // the "every ordered chunk loads exactly once" assertion measures the
+    // whole manifest instead of racing the background queue.
+    await page.evaluate(() => window.__ariseExpedite?.());
+    await page.waitForFunction(
+      () => window.__ariseWidgetsReady === true && window.__ariseWidgetsSettled === true,
+      null,
+      { timeout: 60000 }
+    );
     const chunks = requests.filter(url => url.startsWith("/assets/chunks/"));
     assert.equal(chunks.length, 12);
     assert.equal(

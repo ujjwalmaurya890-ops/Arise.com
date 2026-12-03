@@ -17,11 +17,14 @@
 // connect-src blob: — lets the app (and the engineering gate) read back the
 //   same-origin blob: URLs it creates to verify the previewed MIME type. Like
 //   worker-src blob: already allowed, this grants no external network access.
+// connect-src https://api.github.com — lets the GitHub Project Verification
+//   module read public repository metadata/README/tree data after an explicit
+//   user click. No token is sent; the URL is built from a validated owner/repo.
 const CONTENT_SECURITY_POLICY =
   "default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'self' blob:; frame-ancestors 'none'; form-action 'self'; " +
   "script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self' data:; " +
   "media-src 'self' blob: data:; connect-src 'self' blob: https://identitytoolkit.googleapis.com " +
-  "https://securetoken.googleapis.com https://api.open-meteo.com; worker-src 'self' blob:; manifest-src 'self'";
+  "https://securetoken.googleapis.com https://api.open-meteo.com https://api.github.com; worker-src 'self' blob:; manifest-src 'self'";
 
 const DEPLOYMENT_SECURITY_HEADERS = Object.freeze({
   "X-Content-Type-Options": "nosniff",

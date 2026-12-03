@@ -96,6 +96,17 @@ function boot(storage) {
   );
   const w = dom.window;
   w.scrollTo = () => {};
+  // The launcher opens the panel without an explicit `now`; freeze the browser
+  // realm's default clock so the November 2026 fixtures do not age out.
+  const NativeDate = w.Date;
+  w.Date = class extends NativeDate {
+    constructor(...args) {
+      super(...(args.length ? args : [NOW]));
+    }
+    static now() {
+      return NOW;
+    }
+  };
   for (const [key, value] of Object.entries(storage || SEEDS))
     w.localStorage.setItem(key, typeof value === "string" ? value : JSON.stringify(value));
   w.eval(read("src/notification-center.js"));

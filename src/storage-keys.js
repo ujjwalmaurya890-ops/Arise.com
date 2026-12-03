@@ -734,6 +734,62 @@
         sensitive: !1
       },
       {
+        key: "arise-calendar-sync-v1",
+        owner: "src/calendar-sync-reminders.js",
+        description:
+          "Calendar Sync & Reminders: opt-in browser-reminder preferences (lead time, quiet hours, all-day time), .ics alarm lead time and per-event notification dedupe markers. Events are read from AriseCalendar; the module never writes the calendar or any source tracker. Browser notifications are only claimed while Arise is open; .ics VALARM entries are delegated to the user's calendar app.",
+        schemaVersion: 1,
+        sensitive: !1
+      },
+      {
+        key: "arise-resume-portfolio-v1",
+        owner: "src/resume-portfolio.js",
+        description:
+          "Resume & Portfolio: user-entered identity/contact/education overrides, section visibility, optional read-only portfolio switch and a custom summary. The resume and portfolio are derived on demand from projects, skills, internships, certificates, CGPA, DSA/dev evidence and social links; the module never writes those source stores or publishes a public URL.",
+        schemaVersion: 1,
+        sensitive: !1
+      },
+      {
+        key: "arise-jd-gap-analyzer-v1",
+        owner: "src/job-description-gap-analyzer.js",
+        description:
+          "Job-Description Gap Analyzer: the pasted job description, optional target role, bounded analysis history and checkable seven-day preparation-plan progress. Skill extraction comes from the placement engine; evidence is read on demand from projects, skills timeline, dev mastery, internships, certificates and DSA history. The module never writes those source stores or predicts hiring outcomes.",
+        schemaVersion: 1,
+        sensitive: !1
+      },
+      {
+        key: "arise-github-verification-v1",
+        owner: "src/github-project-verification.js",
+        description:
+          "GitHub Project Verification: bounded per-project snapshots of public repository metadata, language evidence, README quality, tests/CI, push activity and deployment-link presence. Verification is user-triggered and read-only; the module never writes projects, stores README bodies, uses a token or claims a deployment is online.",
+        schemaVersion: 1,
+        sensitive: !1
+      },
+      {
+        key: "arise-mock-interview-v1",
+        owner: "src/mock-interview-loop.js",
+        description:
+          "Mock Interview Loop: last interview settings, the current timed/scoreable session, bounded session summaries, saved weak answers with attempt history, and generated revision-task progress. Technical question order uses DSA topic evidence; project questions are built from active projects and their saved prep notes. Scoring is explicit rubric self-assessment, not AI, and source trackers are never written.",
+        schemaVersion: 1,
+        sensitive: !1
+      },
+      {
+        key: "arise-first-run-setup-v1",
+        owner: "src/first-run-setup.js",
+        description:
+          "First-Run Setup & Data Import: onboarding draft/completion state for semester, subjects, goals, placement date and planner availability, plus bounded CSV import summaries. Applying setup merges into the existing attendance, CGPA, DSA-goal, placement-readiness, job-gap and Smart Planner stores; CSV imports preview and append unique subjects, DSA problems and projects without clearing source trackers.",
+        schemaVersion: 1,
+        sensitive: !1
+      },
+      {
+        key: "arise-smart-planner-v1",
+        owner: "src/smart-weekly-planner.js",
+        description:
+          "Smart Weekly Planner: per-weekday availability, session-length/start-time preferences and accepted plan snapshots with their planner-created calendar event ids. Drafts are derived from AriseHorizon and AriseCalendar and are never persisted; accepting writes through AriseCalendar.addEvent(), while clearing removes only planner-created events.",
+        schemaVersion: 1,
+        sensitive: !1
+      },
+      {
         key: "arise-day-plan-v1",
         owner: "src/day-plan.js",
         description:

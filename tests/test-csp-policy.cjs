@@ -168,6 +168,10 @@ test("connect-src is an explicit allow-list matching the sources in the repo", (
     connect.some(source => source.includes("open-meteo.com")),
     "src/water-reminder-widget.js fetches api.open-meteo.com"
   );
+  assert.ok(
+    connect.some(source => source.includes("api.github.com")),
+    "src/github-project-verification.js reads public GitHub repository evidence"
+  );
   assert.ok(!connect.includes("*"), "connect-src must not be a wildcard");
   assert.ok(!connect.includes("https:"), "connect-src must not be 'https:'");
 });
@@ -198,6 +202,7 @@ const CONNECT_JUSTIFICATIONS = {
     importedBy: "src/cloud/auth-entry.js"
   },
   "api.open-meteo.com": { kind: "literal" },
+  "api.github.com": { kind: "literal" },
   // blob: is a same-origin scheme, not an external host. The local-files and
   // certificates widgets create blob: URLs from stored attachment bytes for the
   // sandboxed PDF preview, and the engineering gate reads them back to verify

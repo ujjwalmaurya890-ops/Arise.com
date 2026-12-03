@@ -146,12 +146,14 @@
     # style-src:  'unsafe-inline' is also required (inline <style> blocks and
     #   widget style attributes); CSS is a far smaller privilege than JS.
     # connect-src: same-origin /api/* proxies, Firebase Auth (identitytoolkit +
-    #   securetoken) and api.open-meteo.com (water reminder). A host the app does
-    #   not actually call must be removed rather than defaulting to a wildcard.
+    #   securetoken), api.open-meteo.com (water reminder) and api.github.com
+    #   (public repository verification after an explicit user click). A host the
+    #   app does not actually call must be removed rather than defaulting to a
+    #   wildcard.
     # worker-src blob: because widgets construct their workers from blobs.
     # object-src 'none' + frame-ancestors 'none' because the dashboard embeds no
     #   plugins and must not be framed.
-    Content-Security-Policy = "default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'self' blob:; frame-ancestors 'none'; form-action 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self' data:; media-src 'self' blob: data:; connect-src 'self' blob: https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://api.open-meteo.com; worker-src 'self' blob:; manifest-src 'self'"
+    Content-Security-Policy = "default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'self' blob:; frame-ancestors 'none'; form-action 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self' data:; media-src 'self' blob: data:; connect-src 'self' blob: https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://api.open-meteo.com https://api.github.com; worker-src 'self' blob:; manifest-src 'self'"
 
 [[headers]]
   for = "/assets/cloud-auth.js"

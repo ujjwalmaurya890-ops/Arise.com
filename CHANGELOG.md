@@ -6,6 +6,194 @@ them.
 
 ## Unreleased
 
+### First-Run Setup & Data Import
+
+- **A guided first-run path, without a blocking popup**
+  (`src/first-run-setup.js`, Dashboard launcher + focused setup dialog).
+  New workspaces are invited to set their current semester, program, subjects,
+  target CGPA, DSA daily target, target role, focused weekly hours, placement
+  date and per-weekday availability. The dialog is opened explicitly so normal
+  navigation is never intercepted. Returning users see their existing
+  academic, placement, job-gap and planner state instead of an empty form.
+- **Setup writes through existing owners:** subjects and attendance merge into
+  `arise-attendance-tracker-v1`, semester/subject/target data into
+  `arise-cgpa-tracker-v1`, the daily goal into `dsaDailyGoal`, the placement
+  countdown into `arise-la-config-v1`, role/weekly budget into
+  `arise-jd-gap-analyzer-v1`, and availability into the Smart Weekly Planner.
+  Existing records are preserved, re-applying is idempotent, and blank optional
+  fields do not erase an existing placement date or target role.
+- **Safe CSV import, not a parallel dataset:** subjects, DSA problems and
+  projects can be previewed before import. The parser handles quoted commas,
+  escaped quotes, CRLF and BOMs; validates attendance totals, credits,
+  thresholds, difficulty, URLs, dates and progress; reports row-level errors;
+  catches duplicates by normalized name, title, URL and semester; and appends
+  only new records. Corrupt or unexpectedly shaped source stores stop the
+  import instead of being overwritten. Downloaded templates make the expected
+  columns explicit.
+- **Audited storage:** `arise-first-run-setup-v1` holds the setup draft,
+  complete/skipped state and a bounded import history. It never clears or
+  replaces a source tracker; imports merge into the same stores the rest of
+  Arise already reads.
+- **Verification:** `tests/test-first-run-setup.cjs` covers validation,
+  idempotent setup application, inferred existing state, blank-field
+  preservation, quoted/malformed CSV, row errors, duplicate-safe merges for all
+  three import types, corrupt-source refusal, dashboard/dialog behavior, XSS
+  safety and offline/storage/widget registration.
+
+### Mock Interview Loop
+
+- **Timed technical, HR and project-defense interviews** (`src/mock-interview-loop.js`,
+  Dashboard launcher + focused practice dialog). Technical questions prioritize
+  weak topics derived from the existing DSA question history; project prompts use
+  active projects, their real stacks and saved interview-prep notes. HR prompts
+  cover introduction, teamwork, failure, ownership, motivation and prioritization.
+  Every question has its own countdown, draft auto-save and honest timeout state.
+- **Rubric scoring, not invented AI feedback:** after the timed round, each answer
+  is scored 0/1/2 against four type-specific criteria. The module computes a
+  normalized score, identifies weak answers (below 60% or timed out), and shows
+  the named rubric gaps to improve. It never claims to understand or grade the
+  answer automatically.
+- **A closed revision loop:** weak answers and their original responses are saved
+  with attempt history and best scores; each weak answer generates a concrete
+  revision task with a due date. Practice can restart from either a weak answer
+  or its task. A strong retry marks the answer mastered and completes the related
+  task, while manual task toggles, deletes and bounded history keep the loop
+  manageable.
+- **Audited storage:** `arise-mock-interview-v1` holds only settings, the current
+  session, bounded summaries, weak answers and generated tasks. DSA questions,
+  projects, notes and every other source tracker are read-only to this module.
+  Corrupt storage and archived projects are handled safely, and all prompts,
+  answers and project-derived text are escaped.
+- **Verification:** `tests/test-mock-interview-loop.cjs` covers deterministic
+  technical/HR/project generation, DSA weak-topic prioritization, real project
+  stacks/prep notes, archived-data exclusion, countdowns, drafts, timeouts,
+  rubric scoring, weak-answer retries, task completion, bounded/corrupt storage,
+  dashboard/dialog behavior, XSS safety, zero source writes and registration.
+
+### GitHub Project Verification
+
+- **Public repositories are checked against the project claims Arise already
+  holds** (`src/github-project-verification.js`, Dashboard launcher + focused
+  verification dialog). A strict GitHub URL parser rejects non-GitHub,
+  credentialed and profile/gist links before any request. Verification is
+  user-triggered, token-free and reads only public repository metadata,
+  languages, README, file tree and push activity. The CSP allow-list is extended
+  only for `https://api.github.com`.
+- **Evidence, not vanity metrics:** language bytes are compared with the
+  project's claimed stack; README checks cover substance, setup, usage, stack,
+  visuals, tests and license; test paths/frameworks and GitHub Actions are
+  detected; recent pushes and deployment-link presence are scored. Forks,
+  archives and missing evidence produce concrete recommendations. A deployment
+  link is not presented as a live-uptime check.
+- **Audited storage:** `arise-github-verification-v1` stores bounded per-project
+  verification snapshots and honest error states. It never writes the projects
+  store, stores README bodies or uses credentials. Results are cached to avoid
+  unnecessary GitHub API calls, rate limits are surfaced, and failures never
+  overwrite project data.
+- **Verification:** `tests/test-github-project-verification.cjs` covers URL
+  parsing, README scoring, language/stack matching, test/CI detection, activity,
+  deployment links, caching, missing/private/rate-limited/network failures,
+  verify-all, zero source writes, dashboard/modal behavior, XSS safety and
+  registration.
+
+### Job-Description Gap Analyzer
+
+- **A pasted job description is checked against evidence Arise already owns**
+  (`src/job-description-gap-analyzer.js`, Dashboard launcher + focused
+  analyzer): the placement engine extracts required/preferred skills and
+  flags DSA, project and experience expectations. Projects, the skills
+  timeline, development mastery, internships, certificates and DSA history
+  then score each skill as strong, partial or missing; required skills weigh
+  more than preferred ones. The percentage is an evidence signal, not a hiring
+  prediction.
+- **A focused seven-day preparation plan:** missing skills become concrete
+  build tasks, partial skills become strengthening work, and explicitly tested
+  DSA/project expectations become interview-condition practice and a
+  project-proof step. Checkboxes persist progress so the plan remains useful
+  across visits.
+- **Audited storage:** `arise-jd-gap-analyzer-v1` holds the pasted draft,
+  target role, a bounded six-analysis history and checkable plan progress.
+  Source trackers are never written. Corrupt storage and unavailable analysis
+  engines fail safely, and user-entered role/project text is escaped.
+- **Verification:** `tests/test-job-description-gap-analyzer.cjs` covers
+  required/preferred extraction, weighted scoring, project/skill/internship/
+  certificate/DSA evidence, archived-data exclusion, plan generation and
+  completion, bounded history, drafts, corrupt storage, unavailable engines,
+  dashboard/modal behavior, XSS safety, zero source writes and registration.
+
+### Resume & Portfolio Generator
+
+- **A one-page resume built from Arise evidence, not a blank template**
+  (`src/resume-portfolio.js`, Dashboard launcher + focused builder dialog):
+  projects, skills, education/CGPA, internships, certificates, social links and
+  completed DSA/development evidence are read from their existing stores. The
+  owned store holds only presentation settings, so editing a source tracker
+  updates the generated document and no private notes, expenses, applications
+  or archived projects leak into an export.
+- **Real hand-offs:** Print / Save PDF renders an A4 document through a hidden
+  print frame, "copy resume text" produces a plain-text resume, and Share uses
+  the native share sheet when available before falling back to the clipboard.
+  The optional read-only portfolio downloads as a self-contained HTML file
+  with scripts disabled; no public URL is fabricated.
+- **Audited storage:** `arise-resume-portfolio-v1` stores identity/contact/
+  education overrides, section visibility, the optional portfolio switch and a
+  custom summary. It is registered in the sync schema, storage manifest,
+  ordered widget manifest and offline shell. Project URLs are protocol-checked
+  and all exported text is escaped.
+- **Verification:** `tests/test-resume-portfolio.cjs` covers real-data
+  composition, zero writes to source stores, settings validation, corrupt
+  storage, CGPA calculation, certificate filtering, XSS-safe resume and
+  portfolio documents, download/print/share hand-offs, dashboard/modal
+  behavior and asset registration.
+
+### Calendar Sync & Real Reminders
+
+- **Export the real academic calendar, not a separate event list**
+  (`src/calendar-sync-reminders.js`, mounted inside the existing calendar card):
+  `.ics` downloads and per-event Google Calendar links are generated from
+  `AriseCalendar.events({ now, from, to })`, so manual events, exams and other
+  aggregated deadlines use the same local-day boundaries as the on-screen
+  calendar. All-day events export as `VALUE=DATE`; timed events export in UTC.
+- **Real reminders with an honest lifetime:** optional browser notifications
+  have configurable lead time, all-day reminder time, overnight quiet hours and
+  per-event deduplication. Permission is requested only after a click. The UI
+  states that browser alerts require Arise to be open; exported `VALARM` entries
+  are handed to the user's calendar app, which can remind them when Arise is
+  closed.
+- **Audited storage:** `arise-calendar-sync-v1` stores reminder preferences and
+  notification markers only. The module never writes the calendar or any
+  source tracker and is registered in the sync schema, storage manifest,
+  ordered widget manifest and offline shell.
+- **Verification:** `tests/test-calendar-sync-reminders.cjs` covers ICS shape,
+  escaping, all-day/UTC date handling, safe Google links, settings validation,
+  opt-in permission-gated reminders, quiet hours, all-day reminders,
+  deduplication, zero writes to source stores, route mounting and registration.
+
+### Smart Weekly Planner
+
+- **A seven-day plan built from evidence, not a second task manager**
+  (`src/smart-weekly-planner.js`, Dashboard): `AriseHorizon.days()` supplies
+  exam/DSA load, while `AriseCalendar.events()` supplies due revision and other
+  dated work through the existing notification aggregator. Timed calendar events
+  are busy intervals, so generated sessions never double-book a class, viva or
+  meeting.
+- **Availability-aware and explainable:** per-weekday minute limits, 25/45/60/90
+  minute sessions and a preferred start time. Work that cannot fit is reported
+  as unscheduled instead of being silently dropped or overbooking the day.
+- **Draft first, explicit accept:** generation performs no storage or calendar
+  writes. Accepting adds timed sessions through `AriseCalendar.addEvent()`;
+  regenerating replaces only the planner-created set, and clearing removes only
+  those events. Accepted sessions can be marked done without touching the
+  underlying trackers.
+- **Audited storage:** `arise-smart-planner-v1` holds availability, scheduling
+  preferences and accepted plan/calendar-event snapshots. It is registered in
+  the sync schema, storage manifest, ordered widget manifest and offline shell.
+- **Verification:** `tests/test-smart-weekly-planner.cjs` covers composition,
+  zero-write drafts, availability limits, conflict avoidance, accept/replace/
+  clear, done state, corrupt storage, hostile labels, route mounting and asset
+  registration. The notification-center suite now freezes its browser clock so
+  its November 2026 fixtures do not become date-sensitive.
+
 ### Arise 2.0 integration layer (2026-11-29)
 
 Three composition modules that connect the widgets that already own the data.

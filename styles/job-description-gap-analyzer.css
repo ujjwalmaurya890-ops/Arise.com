@@ -1,0 +1,626 @@
+/* ==========================================================================
+   Job-Description Gap Analyzer (styles/job-description-gap-analyzer.css)
+   Launcher, analyzer dialog, weighted match and preparation plan.
+   ========================================================================== */
+
+#jdg-root,
+#jdg-launcher {
+  min-width: 0;
+  font-family: var(--font-body, "Inter", sans-serif);
+}
+
+.jdg-kicker {
+  margin: 0 0 0.25rem;
+  color: var(--primary);
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.jdg-launcher-card {
+  display: grid;
+  gap: 0.8rem;
+}
+.jdg-launcher-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.jdg-launcher-title {
+  margin: 0;
+  color: var(--text-primary);
+  font: 800 clamp(1.05rem, 2vw, 1.35rem) / 1.25 var(--font-display, "Inter", sans-serif);
+  letter-spacing: -0.02em;
+}
+.jdg-launcher-sub {
+  max-width: 780px;
+  margin: 0.35rem 0 0;
+  color: var(--text-tertiary);
+  font-size: 0.75rem;
+  line-height: 1.55;
+}
+.jdg-badge {
+  flex-shrink: 0;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.25rem 0.58rem;
+  background: var(--surface-muted);
+  color: var(--text-tertiary);
+  font: 800 0.62rem/1.4 var(--font-mono, monospace);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.jdg-badge[data-tone="success"] {
+  border-color: color-mix(in srgb, var(--success) 45%, var(--border));
+  background: color-mix(in srgb, var(--success) 10%, var(--surface));
+  color: var(--success);
+}
+.jdg-badge[data-tone="warning"] {
+  border-color: color-mix(in srgb, var(--warning) 50%, var(--border));
+  background: color-mix(in srgb, var(--warning) 12%, var(--surface));
+  color: var(--warning);
+}
+.jdg-badge[data-tone="danger"] {
+  border-color: color-mix(in srgb, var(--danger) 45%, var(--border));
+  background: color-mix(in srgb, var(--danger) 10%, var(--surface));
+  color: var(--danger);
+}
+.jdg-launcher-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  color: var(--text-secondary);
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+.jdg-launcher-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.jdg-btn {
+  appearance: none;
+  min-height: 36px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 0.5rem 0.8rem;
+  background: var(--surface-muted);
+  color: var(--text-secondary);
+  cursor: pointer;
+  font: 700 0.72rem/1.3 var(--font-body, "Inter", sans-serif);
+  transition:
+    border-color 0.16s ease,
+    background 0.16s ease,
+    color 0.16s ease;
+}
+.jdg-btn:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--primary) 45%, var(--border));
+  color: var(--text-primary);
+  background: var(--surface-hover);
+}
+.jdg-btn:focus-visible,
+.jdg-btn:focus-visible + span,
+.jdg-task-check input:focus-visible,
+.jdg-history-item:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+.jdg-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+.jdg-btn-primary {
+  border-color: color-mix(in srgb, var(--primary) 55%, var(--border));
+  background: var(--primary);
+  color: var(--on-primary, #fff);
+}
+.jdg-btn-primary:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--primary) 88%, #000);
+  color: var(--on-primary, #fff);
+}
+
+.jdg-status {
+  min-height: 1rem;
+  margin: 0;
+  color: var(--text-tertiary);
+  font-size: 0.68rem;
+}
+
+/* Dialog -------------------------------------------------------------------- */
+.jdg-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2147482500;
+  display: grid;
+  place-items: center;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 1rem;
+  background: rgba(4, 8, 18, 0.72);
+  -webkit-backdrop-filter: blur(5px);
+  backdrop-filter: blur(5px);
+}
+.jdg-dialog {
+  width: min(1220px, 100%);
+  max-height: calc(100dvh - 2rem);
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--surface);
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.42);
+}
+.jdg-dialog-bar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+  border-bottom: 1px solid var(--border);
+  padding: 0.85rem 1rem;
+  background: color-mix(in srgb, var(--surface) 94%, transparent);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+.jdg-dialog-bar h2 {
+  margin: 0;
+  color: var(--text-primary);
+  font: 800 clamp(1rem, 2vw, 1.3rem) / 1.25 var(--font-display, "Inter", sans-serif);
+}
+.jdg-dialog-bar .jdg-kicker {
+  margin-bottom: 0.15rem;
+}
+
+/* Shell --------------------------------------------------------------------- */
+.jdg-shell {
+  display: grid;
+  gap: 0.9rem;
+  padding: 1rem;
+}
+.jdg-intro {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.jdg-title {
+  margin: 0;
+  color: var(--text-primary);
+  font: 800 clamp(1.15rem, 2.3vw, 1.65rem) / 1.2 var(--font-display, "Inter", sans-serif);
+  letter-spacing: -0.02em;
+}
+.jdg-sub {
+  max-width: 800px;
+  margin: 0.4rem 0 0;
+  color: var(--text-tertiary);
+  font-size: 0.77rem;
+  line-height: 1.55;
+}
+.jdg-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 290px;
+  align-items: start;
+  gap: 0.9rem;
+  min-width: 0;
+}
+.jdg-main,
+.jdg-side {
+  display: grid;
+  gap: 0.8rem;
+  min-width: 0;
+}
+
+/* Form ---------------------------------------------------------------------- */
+.jdg-form {
+  display: grid;
+  gap: 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 0.9rem;
+  background: var(--surface-muted);
+}
+.jdg-form-row {
+  display: grid;
+  gap: 0.65rem;
+  min-width: 0;
+}
+.jdg-form label {
+  display: grid;
+  gap: 0.32rem;
+  min-width: 0;
+  color: var(--text-secondary);
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+.jdg-form input,
+.jdg-form textarea {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 0.58rem 0.65rem;
+  background: var(--surface);
+  color: var(--text-primary);
+  font: 500 0.76rem/1.45 var(--font-body, "Inter", sans-serif);
+}
+.jdg-form input {
+  min-height: 40px;
+}
+.jdg-form textarea {
+  min-height: 150px;
+  resize: vertical;
+}
+.jdg-form input:focus,
+.jdg-form textarea:focus {
+  border-color: color-mix(in srgb, var(--primary) 60%, var(--border));
+  outline: 2px solid color-mix(in srgb, var(--primary) 24%, transparent);
+  outline-offset: 1px;
+}
+.jdg-form input::placeholder,
+.jdg-form textarea::placeholder {
+  color: var(--text-tertiary);
+  opacity: 0.8;
+}
+.jdg-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+/* Score --------------------------------------------------------------------- */
+.jdg-score {
+  display: grid;
+  gap: 0.65rem;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 0.95rem;
+  background: var(--surface-muted);
+}
+.jdg-score-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.8rem;
+}
+.jdg-score-value {
+  display: block;
+  color: var(--text-primary);
+  font: 800 clamp(1.8rem, 4vw, 2.6rem) / 1 var(--font-display, "Inter", sans-serif);
+  letter-spacing: -0.04em;
+}
+.jdg-score[data-tone="success"] .jdg-score-value {
+  color: var(--success);
+}
+.jdg-score[data-tone="warning"] .jdg-score-value {
+  color: var(--warning);
+}
+.jdg-score[data-tone="danger"] .jdg-score-value {
+  color: var(--danger);
+}
+.jdg-score-label {
+  display: block;
+  margin-top: 0.25rem;
+  color: var(--text-tertiary);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+.jdg-meter {
+  height: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--border) 70%, transparent);
+}
+.jdg-meter span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--text-tertiary);
+  transition: width 0.25s ease;
+}
+.jdg-meter span[data-tone="success"] {
+  background: var(--success);
+}
+.jdg-meter span[data-tone="warning"] {
+  background: var(--warning);
+}
+.jdg-meter span[data-tone="danger"] {
+  background: var(--danger);
+}
+.jdg-score-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.75rem;
+  color: var(--text-tertiary);
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+/* Cards and skills ---------------------------------------------------------- */
+.jdg-card {
+  display: grid;
+  gap: 0.65rem;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 0.9rem;
+  background: var(--surface-muted);
+}
+.jdg-card h3 {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+.jdg-card-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.7rem;
+}
+.jdg-card-head span {
+  color: var(--text-tertiary);
+  font-size: 0.62rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.jdg-skill-list {
+  display: grid;
+  gap: 0.45rem;
+}
+.jdg-skill {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.65rem 0.7rem;
+  background: var(--surface);
+}
+.jdg-skill-main {
+  min-width: 0;
+}
+.jdg-skill-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--text-primary);
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+.jdg-chip {
+  border-radius: 999px;
+  padding: 0.1rem 0.4rem;
+  background: color-mix(in srgb, var(--primary) 10%, var(--surface));
+  color: var(--primary);
+  font-size: 0.55rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.jdg-chip[data-required="false"] {
+  background: var(--surface-muted);
+  color: var(--text-tertiary);
+}
+.jdg-skill-evidence {
+  margin-top: 0.2rem;
+  color: var(--text-tertiary);
+  font-size: 0.66rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.jdg-level {
+  flex-shrink: 0;
+  border-radius: 999px;
+  padding: 0.16rem 0.48rem;
+  font: 800 0.58rem/1.4 var(--font-mono, monospace);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.jdg-level[data-level="strong"] {
+  background: color-mix(in srgb, var(--success) 13%, var(--surface));
+  color: var(--success);
+}
+.jdg-level[data-level="partial"] {
+  background: color-mix(in srgb, var(--warning) 14%, var(--surface));
+  color: var(--warning);
+}
+.jdg-level[data-level="missing"] {
+  background: color-mix(in srgb, var(--danger) 12%, var(--surface));
+  color: var(--danger);
+}
+
+/* Plan ---------------------------------------------------------------------- */
+.jdg-plan {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.jdg-task {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.65rem 0.7rem;
+  background: var(--surface);
+}
+.jdg-task-done {
+  opacity: 0.68;
+}
+.jdg-task-done .jdg-task-title {
+  text-decoration: line-through;
+}
+.jdg-task-check {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-shrink: 0;
+  padding-top: 0.1rem;
+  cursor: pointer;
+}
+.jdg-task-check input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--primary);
+  cursor: pointer;
+}
+.jdg-task-day {
+  color: var(--primary);
+  font: 800 0.6rem/1.4 var(--font-mono, monospace);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.jdg-task-body {
+  min-width: 0;
+}
+.jdg-task-title {
+  color: var(--text-primary);
+  font-size: 0.78rem;
+  font-weight: 800;
+  line-height: 1.4;
+}
+.jdg-task-detail {
+  margin: 0.25rem 0 0;
+  color: var(--text-tertiary);
+  font-size: 0.68rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.jdg-task-meta {
+  display: inline-block;
+  margin-top: 0.35rem;
+  color: var(--text-secondary);
+  font: 700 0.58rem/1.4 var(--font-mono, monospace);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+/* Side/history/empty -------------------------------------------------------- */
+.jdg-muted,
+.jdg-empty {
+  margin: 0;
+  color: var(--text-tertiary);
+  font-size: 0.68rem;
+  line-height: 1.55;
+}
+.jdg-history {
+  display: grid;
+  gap: 0.35rem;
+}
+.jdg-history-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  width: 100%;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  padding: 0.45rem 0.55rem;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  text-align: left;
+  font: 700 0.68rem/1.35 var(--font-body, "Inter", sans-serif);
+}
+.jdg-history-item:hover {
+  background: var(--surface-hover);
+  color: var(--text-primary);
+}
+.jdg-history-active {
+  border-color: color-mix(in srgb, var(--primary) 40%, var(--border));
+  background: color-mix(in srgb, var(--primary) 9%, var(--surface));
+  color: var(--primary);
+}
+.jdg-empty-state {
+  border: 1px dashed var(--border);
+  border-radius: 14px;
+  padding: 1.4rem;
+  text-align: center;
+  background: var(--surface-muted);
+}
+.jdg-empty-state h3 {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: 0.9rem;
+}
+.jdg-empty-state p {
+  max-width: 520px;
+  margin: 0.45rem auto 0;
+  color: var(--text-tertiary);
+  font-size: 0.72rem;
+  line-height: 1.55;
+}
+
+@media (max-width: 960px) {
+  .jdg-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .jdg-side {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+}
+
+@media (max-width: 620px) {
+  .jdg-overlay {
+    padding: 0;
+    place-items: stretch;
+  }
+  .jdg-dialog {
+    width: 100%;
+    max-height: 100dvh;
+    min-height: 100dvh;
+    border: 0;
+    border-radius: 0;
+  }
+  .jdg-shell {
+    padding: 0.8rem;
+  }
+  .jdg-launcher-head,
+  .jdg-score-top,
+  .jdg-skill,
+  .jdg-card-head {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .jdg-side {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .jdg-launcher-actions,
+  .jdg-form-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .jdg-btn {
+    min-height: 42px;
+  }
+  .jdg-task {
+    gap: 0.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #jdg-root,
+  #jdg-root *,
+  #jdg-launcher,
+  #jdg-launcher * {
+    scroll-behavior: auto !important;
+    transition: none !important;
+    animation: none !important;
+  }
+}

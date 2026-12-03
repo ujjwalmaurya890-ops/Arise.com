@@ -1,0 +1,452 @@
+/* ==========================================================================
+   First-Run Setup & Data Import (styles/first-run-setup.css)
+   Guided onboarding launcher, setup dialog, and safe CSV preview.
+   ========================================================================== */
+
+#frs-root,
+#frs-launcher {
+  min-width: 0;
+  font-family: var(--font-body, "Inter", sans-serif);
+}
+
+.frs-kicker {
+  margin: 0 0 0.25rem;
+  color: var(--primary);
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+.frs-launcher {
+  display: grid;
+  gap: 0.8rem;
+}
+.frs-launcher-head,
+.frs-intro,
+.frs-dialog-bar,
+.frs-footer,
+.frs-import-actions,
+.frs-launcher-actions {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.frs-launcher-title,
+.frs-title {
+  margin: 0;
+  color: var(--text-primary);
+  font: 800 clamp(1.05rem, 2vw, 1.35rem) / 1.25 var(--font-display, "Inter", sans-serif);
+  letter-spacing: -0.02em;
+}
+.frs-launcher-sub,
+.frs-sub {
+  max-width: 780px;
+  margin: 0.35rem 0 0;
+  color: var(--text-tertiary);
+  font-size: 0.75rem;
+  line-height: 1.55;
+}
+.frs-badge {
+  flex-shrink: 0;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.25rem 0.58rem;
+  background: var(--surface-muted);
+  color: var(--text-tertiary);
+  font: 800 0.62rem/1.4 var(--font-mono, monospace);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.frs-badge[data-tone="success"] {
+  border-color: color-mix(in srgb, var(--success) 45%, var(--border));
+  background: color-mix(in srgb, var(--success) 10%, var(--surface));
+  color: var(--success);
+}
+.frs-launcher-stats,
+.frs-muted {
+  color: var(--text-tertiary);
+  font-size: 0.7rem;
+}
+.frs-status {
+  min-height: 1rem;
+  margin: 0;
+  color: var(--text-tertiary);
+  font-size: 0.68rem;
+  line-height: 1.5;
+}
+
+.frs-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 0.5rem 0.8rem;
+  background: var(--surface-muted);
+  color: var(--text-secondary);
+  cursor: pointer;
+  font: 700 0.72rem/1.3 var(--font-body, "Inter", sans-serif);
+  transition:
+    border-color 0.16s ease,
+    background 0.16s ease,
+    color 0.16s ease;
+}
+.frs-btn:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--primary) 45%, var(--border));
+  color: var(--text-primary);
+  background: var(--surface-hover);
+}
+.frs-btn:focus-visible,
+.frs-step:focus-visible,
+.frs-import-type:focus-visible,
+.frs-field input:focus-visible,
+.frs-field textarea:focus-visible,
+.frs-form-grid input:focus-visible,
+.frs-form-grid select:focus-visible,
+.frs-availability input:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+.frs-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+.frs-btn-primary {
+  border-color: color-mix(in srgb, var(--primary) 55%, var(--border));
+  background: var(--primary);
+  color: var(--on-primary, #fff);
+}
+.frs-btn-primary:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--primary) 88%, #000);
+  color: var(--on-primary, #fff);
+}
+.frs-btn-ghost {
+  background: transparent;
+}
+
+/* Dialog -------------------------------------------------------------------- */
+.frs-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2147482500;
+  display: grid;
+  place-items: center;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 1rem;
+  background: rgba(4, 8, 18, 0.72);
+  -webkit-backdrop-filter: blur(5px);
+  backdrop-filter: blur(5px);
+}
+.frs-dialog {
+  width: min(1040px, 100%);
+  max-height: calc(100dvh - 2rem);
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--surface);
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.42);
+}
+.frs-dialog-bar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  align-items: center;
+  border-bottom: 1px solid var(--border);
+  padding: 0.9rem 1rem;
+  background: color-mix(in srgb, var(--surface) 94%, transparent);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+.frs-dialog-bar h2 {
+  margin: 0;
+  color: var(--text-primary);
+  font: 800 1rem/1.3 var(--font-display, "Inter", sans-serif);
+}
+.frs-shell {
+  display: grid;
+  gap: 1rem;
+  padding: 1rem;
+}
+.frs-steps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.45rem;
+}
+.frs-step {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 42px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-muted);
+  color: var(--text-tertiary);
+  cursor: pointer;
+  font: 700 0.7rem/1.2 var(--font-body, "Inter", sans-serif);
+}
+.frs-step span {
+  display: inline-grid;
+  width: 20px;
+  height: 20px;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--surface);
+  font: 800 0.62rem/1 var(--font-mono, monospace);
+}
+.frs-step[aria-selected="true"] {
+  border-color: color-mix(in srgb, var(--primary) 55%, var(--border));
+  background: color-mix(in srgb, var(--primary) 12%, var(--surface));
+  color: var(--text-primary);
+}
+.frs-panel {
+  display: grid;
+  gap: 0.9rem;
+}
+.frs-panel[hidden] {
+  display: none;
+}
+.frs-panel h3,
+.frs-import-history h4 {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: 0.92rem;
+}
+.frs-panel p {
+  margin: 0.3rem 0 0;
+  color: var(--text-tertiary);
+  font-size: 0.74rem;
+  line-height: 1.55;
+}
+.frs-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.7rem;
+}
+.frs-form-grid label,
+.frs-field {
+  display: grid;
+  gap: 0.3rem;
+  min-width: 0;
+  color: var(--text-secondary);
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+.frs-field span {
+  color: var(--text-tertiary);
+  font-size: 0.63rem;
+  font-weight: 500;
+}
+.frs-form-grid input,
+.frs-form-grid select,
+.frs-field input,
+.frs-field textarea,
+.frs-availability input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface-muted);
+  color: var(--text-primary);
+  padding: 0.55rem 0.65rem;
+  font: 500 0.75rem/1.4 var(--font-body, "Inter", sans-serif);
+}
+.frs-field textarea {
+  resize: vertical;
+  min-height: 120px;
+}
+.frs-form-grid input:focus,
+.frs-form-grid select:focus,
+.frs-field input:focus,
+.frs-field textarea:focus,
+.frs-availability input:focus {
+  border-color: var(--primary);
+}
+.frs-availability {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.45rem;
+}
+.frs-availability label {
+  display: grid;
+  gap: 0.3rem;
+  min-width: 0;
+  color: var(--text-tertiary);
+  font-size: 0.63rem;
+  font-weight: 800;
+  text-align: center;
+}
+.frs-panel-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.45rem;
+}
+.frs-import-types {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.frs-import-type {
+  min-height: 34px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.4rem 0.7rem;
+  background: var(--surface-muted);
+  color: var(--text-tertiary);
+  cursor: pointer;
+  font: 700 0.67rem/1.3 var(--font-body, "Inter", sans-serif);
+}
+.frs-import-type[aria-selected="true"] {
+  border-color: color-mix(in srgb, var(--primary) 55%, var(--border));
+  background: var(--primary);
+  color: var(--on-primary, #fff);
+}
+.frs-import-description {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.65rem;
+  background: var(--surface-muted);
+}
+.frs-preview {
+  display: grid;
+  gap: 0.55rem;
+  border: 1px solid color-mix(in srgb, var(--success) 40%, var(--border));
+  border-radius: 12px;
+  padding: 0.75rem;
+  background: color-mix(in srgb, var(--success) 7%, var(--surface));
+  color: var(--text-secondary);
+  font-size: 0.72rem;
+}
+.frs-preview[data-tone="danger"] {
+  border-color: color-mix(in srgb, var(--danger) 40%, var(--border));
+  background: color-mix(in srgb, var(--danger) 7%, var(--surface));
+}
+.frs-preview-table {
+  overflow-x: auto;
+}
+.frs-preview table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.67rem;
+}
+.frs-preview th,
+.frs-preview td {
+  max-width: 200px;
+  overflow: hidden;
+  border-bottom: 1px solid var(--border);
+  padding: 0.4rem;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.frs-preview th {
+  color: var(--text-tertiary);
+  font-size: 0.6rem;
+  text-transform: uppercase;
+}
+.frs-errors {
+  margin: 0;
+  padding-left: 1.1rem;
+  color: var(--danger);
+  font-size: 0.68rem;
+}
+.frs-import-history {
+  display: grid;
+  gap: 0.4rem;
+}
+.frs-import-history h4 {
+  margin-bottom: 0.2rem;
+}
+.frs-import-history > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  border-bottom: 1px dashed var(--border);
+  padding: 0.4rem 0;
+  color: var(--text-tertiary);
+  font-size: 0.68rem;
+}
+.frs-import-history strong {
+  color: var(--text-secondary);
+  font-family: var(--font-mono, monospace);
+  font-size: 0.62rem;
+}
+.frs-footer {
+  align-items: center;
+  border-top: 1px solid var(--border);
+  padding-top: 0.9rem;
+}
+.frs-footer p {
+  margin: 0;
+  color: var(--text-tertiary);
+  font-size: 0.68rem;
+  line-height: 1.5;
+}
+.frs-footer > div {
+  display: flex;
+  flex-shrink: 0;
+  gap: 0.45rem;
+}
+
+@media (max-width: 720px) {
+  .frs-dialog {
+    width: 100%;
+  }
+  .frs-steps,
+  .frs-form-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .frs-availability {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .frs-launcher-head,
+  .frs-intro,
+  .frs-footer {
+    flex-direction: column;
+  }
+  .frs-footer > div {
+    width: 100%;
+  }
+  .frs-footer .frs-btn {
+    flex: 1;
+  }
+}
+
+@media (max-width: 460px) {
+  .frs-overlay {
+    padding: 0.5rem;
+  }
+  .frs-dialog {
+    max-height: calc(100dvh - 1rem);
+    border-radius: 14px;
+  }
+  .frs-dialog-bar,
+  .frs-shell {
+    padding: 0.75rem;
+  }
+  .frs-step {
+    font-size: 0.62rem;
+  }
+  .frs-availability {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .frs-launcher-actions .frs-btn,
+  .frs-panel-actions .frs-btn {
+    flex: 1 1 auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .frs-btn,
+  .frs-step,
+  .frs-import-type {
+    transition: none;
+  }
+}

@@ -9,6 +9,7 @@
     "appSettings",
     "arise-academic-calendar-v1",
     "arise-calendar-sync-v1",
+    "arise-reminder-center-v1",
     "arise-smart-planner-v1",
     "arise-resume-portfolio-v1",
     "arise-jd-gap-analyzer-v1",

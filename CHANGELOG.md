@@ -6,6 +6,38 @@ them.
 
 ## Unreleased
 
+### Reminder Center
+
+- **Day-level browser reminders, opt-in** (`src/reminder-center.js`, Dashboard
+  card). Calendar Sync already alerts at an event's start; this adds the layer
+  students still missed: one morning digest (tasks done, DSA goal progress,
+  deadlines this week), a multi-day exam heads-up (configurable 1/2/3/5/7 days
+  ahead, plus the day before), one grouped "N revision cards due today" nudge
+  instead of one notification per card, and an evening goal guard that fires
+  only when the DSA daily goal is unmet and mentions an existing task streak.
+- **Composition, not a second dataset:** deadlines come from
+  `AriseNotifications.list()` (numeric timestamp — a Date would silently fall
+  back to the wall clock) and today's plan from `AriseDayPlan.today()`. No
+  feature store is read or written directly; the only owned key is
+  `arise-reminder-center-v1` (settings + bounded per-day dedupe markers,
+  7-day TTL, max 250).
+- **Honest boundary:** reminders fire while Arise is open in a browser tab;
+  there is no push server and no background-sync claim. The card says so and
+  points to Calendar Sync's `.ics` export for alerts after Arise is closed.
+  The notification permission is only requested on an explicit click; denied
+  and unsupported browsers get honest states, never a silent failure. Quiet
+  hours (with midnight wrap) suppress every type; checks run on an interval
+  and on tab re-focus, never as a boot-time burst.
+- **Verification:** `tests/test-reminder-center.cjs` — 83 assertions covering
+  validated settings, click-only permission, all four reminder types against
+  real seeded stores, milestone-only exam days, quiet hours, dedupe across
+  reloads, bounded/expiring markers, missing/throwing source APIs, appended
+  card placement, form round-trip, XSS safety and loader/offline/storage
+  registration. A real-Chromium probe (desktop 1440px + mobile 390px, fixture
+  auth) confirmed the card renders, all four types notify, dedupe holds and
+  page errors are zero; the full `npm test` suite, lint, storage audit and
+  `test:browser:ux` gate pass.
+
 ### First-Run Setup & Data Import
 
 - **A guided first-run path, without a blocking popup**

@@ -567,7 +567,25 @@
     '[role="dialog"][aria-modal="true"]'
   ].join(", ");
 
+  // Scans are triggered by the shared mutation bus, which fires many times per
+  // React commit. A scan during boot measured ~560 ms of self time on a
+  // 4x-throttled phone (the selector walks distinct branches: [data-open],
+  // [aria-modal], [role="dialog"]). Dialog MOUNTING always produces structural
+  // mutations, so coalescing the calls through one trailing frame keeps the
+  // adoption guarantee and removes the repeated work.
+  var adoptDue = false;
   function adoptModals() {
+    if (adoptDue) return 0;
+    adoptDue = true;
+    var run = function () {
+      adoptDue = false;
+      adoptNow();
+    };
+    if (typeof requestAnimationFrame === "function") requestAnimationFrame(run);
+    else setTimeout(run, 0);
+    return 0;
+  }
+  function adoptNow() {
     if (typeof document === "undefined") return 0;
     var bound = 0;
     var candidates = document.querySelectorAll(ADOPT_SELECTOR);
@@ -1435,7 +1453,7 @@
     renderErrorState: renderErrorState,
     renderEmptyState: renderEmptyState,
     bindModalA11y: bindModalA11y,
-    adoptModals: adoptModals,
+    adoptModals: adoptNow,
     getFocusable: focusablesIn,
     scanCards: scanCards,
     scanDataViews: scanDataViews,

@@ -41,6 +41,11 @@ const {
     const timer = page.locator("[data-arise-timer-tab]:visible");
     await timer.waitFor();
     assert.equal(await timer.locator('svg[aria-hidden="true"]').count(), 1);
+    // The ambient panel now builds on the first real interaction (2026-12-04
+    // boot-cost pass), so a navigation-only flow has to ask for it explicitly.
+    // Keyboard use is the default here, matching how a keyboard-only user would
+    // reach the Timer route: one key press starts it.
+    await page.keyboard.press("Tab");
     await page.locator(".ambient-sound-controls:visible").first().waitFor();
     await page.evaluate(() => window.__mountFocusTimerUpgrade());
     assert.ok(

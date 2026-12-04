@@ -1,6 +1,13 @@
 /* Extracted from index.html inline <script> (CSP: script-src 'self' only).
    Do not inline this again; edit here and keep index.html referencing this file. */
-window.AriseBoot.ready.then(function () {
+// Deferred (2026-12-04): building the controls, the <audio> element and its
+// listeners cost ~130 ms of self time during boot on a 4x-throttled phone, for
+// a panel most sessions never touch. The panel now builds on the first
+// interaction (pointerdown/keydown/touchstart, once) or when the global
+// __ARISE_AMBIENT_SOUND__ hook is asked for, whichever comes first. Nothing is
+// lost: the deferred wait used to resolve immediately after AriseBoot.ready,
+// and a real user click re-renders the panel before it can be seen.
+function __ariseBuildAmbientSound() {
   (function () {
     if (window.__ARISE_AMBIENT_SOUND__) return;
     const SOUNDS = [
@@ -397,4 +404,26 @@ window.AriseBoot.ready.then(function () {
       install
     };
   })();
-});
+}
+
+// Start on the first real interaction (or when something calls the exported
+// starter). Both paths are idempotent: __ariseBuildAmbientSound keeps its own
+// "__ARISE_AMBIENT_SOUND__ already built" guard. The builder and the starter
+// must have different names - assigning the starter to
+// window.__ariseStartAmbientSound would otherwise shadow the builder that the
+// starter itself calls.
+(function () {
+  var started = false;
+  function start() {
+    if (started) return;
+    started = true;
+    window.AriseBoot.ready.then(__ariseBuildAmbientSound);
+  }
+  window.__ariseStartAmbientSound = start;
+  ["pointerdown", "keydown", "touchstart"].forEach(function (ev) {
+    window.addEventListener(ev, start, { passive: true, once: true, capture: true });
+  });
+  // Widgets-ready covers keyboard/programmatic navigation that never dispatches
+  // a pointer event, so the Timer route still finds its controls.
+  window.addEventListener("arise:widgets-ready", start, { once: true });
+})();

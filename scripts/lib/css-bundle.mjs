@@ -168,7 +168,11 @@ export async function consolidateShellCss(distDir, options = {}) {
 }
 
 /** Cache-Control value the bundle must be served with (immutable, hashed). */
-export const CSS_BUNDLE_CACHE_CONTROL = "public, max-age=31536000, immutable";
+// The bundle filename carries a content hash, so both the browser and any
+// shared cache (CDN/proxy) may keep it for a year; naming the shared-cache
+// lifetime explicitly stops a proxy from inheriting a shorter browser TTL or
+// applying its own heuristic freshness.
+export const CSS_BUNDLE_CACHE_CONTROL = "public, max-age=31536000, s-maxage=31536000, immutable";
 
 /** Shape the cache policy and both deploy adapters must recognise. */
 export const CSS_BUNDLE_PATH_PREFIX = "/assets/css/";

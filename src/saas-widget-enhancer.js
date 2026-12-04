@@ -322,10 +322,38 @@
     return bar;
   }
 
+  // A route commit produces one mutation batch per card that mounts, plus the
+  // header title change, plus the trailing debounce. Each of those used to run
+  // full widget discovery (a querySelector chain over the new card, plus a
+  // read of `mainEl.scrollTop` for the scroll button) even when nothing the bar
+  // depends on had changed. The signature below is the set of cards the bar
+  // would show, so an unchanged signature means the bar is already correct.
+  var lastWidgetSig = "";
+  function widgetSignature(list, title) {
+    var out = title + "\u0000";
+    for (var i = 0; i < list.length; i++) out += list[i].label + "\u0001";
+    return out;
+  }
+
   function syncEnhancementsCore() {
     var mainEl = getMain();
-    syncScrollTopBtn(mainEl);
     ensureHeaderObserver(mainEl);
+    var barNow = document.getElementById("arise-page-widget-bar");
+    // Cheap early exit: while the bar exists and is settled, only the widget set
+    // and the filter matter. scrollTop is read further down, inside
+    // syncScrollTopBtn, so it cannot force a reflow before this check.
+    if (barNow && !barNow.hasAttribute("data-arise-bar-pending")) {
+      var earlyTitle = getSectionTitle(mainEl);
+      if (earlyTitle === lastSectionTitle && !filterQuery) {
+        var earlyList = discoverWidgets(mainEl);
+        var earlySig = widgetSignature(earlyList, earlyTitle);
+        if (earlySig === lastWidgetSig) {
+          syncScrollTopBtn(mainEl);
+          return;
+        }
+      }
+    }
+    syncScrollTopBtn(mainEl);
     var bar = document.getElementById("arise-page-widget-bar");
     if (!mainEl || document.documentElement.classList.contains("arise-focus-active")) {
       if (bar && bar.parentNode) bar.parentNode.removeChild(bar);
@@ -412,6 +440,7 @@
       chipsBox.__lastHtml = chipsHtml;
       chipsBox.innerHTML = chipsHtml;
     }
+    lastWidgetSig = widgetSignature(widgets, title);
 
     var countBox = bar.querySelector("#arise-subbar-count");
     if (countBox && !filterQuery) {

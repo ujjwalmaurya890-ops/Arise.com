@@ -82,7 +82,7 @@ test("bundle is emitted under the immutable /assets/css/ prefix", () => {
   const mod = read("scripts/lib/css-bundle.mjs");
   assert.match(
     mod,
-    /export const CSS_BUNDLE_CACHE_CONTROL = "public, max-age=31536000, immutable"/
+    /export const CSS_BUNDLE_CACHE_CONTROL = "public, max-age=31536000, s-maxage=31536000, immutable"/
   );
   assert.match(mod, /export const CSS_BUNDLE_PATH_PREFIX = "\/assets\/css\/"/);
 });
@@ -172,7 +172,7 @@ async function runBundler() {
     const { cacheControlFor } = require(path.join(root, "server/http-policy.cjs"));
     assert.equal(
       cacheControlFor("/assets/css/app.042d542577.css"),
-      "public, max-age=31536000, immutable"
+      "public, max-age=31536000, s-maxage=31536000, immutable"
     );
     assert.equal(cacheControlFor("/styles/theme.css"), "public, max-age=60, must-revalidate");
     assert.equal(cacheControlFor("/assets/app-styles.css"), "public, max-age=60, must-revalidate");
@@ -184,12 +184,14 @@ async function runBundler() {
     assert.ok(rule, "vercel.json needs an /assets/css/:path* header rule");
     assert.equal(
       rule.headers.find(h => h.key === "Cache-Control").value,
-      "public, max-age=31536000, immutable"
+      "public, max-age=31536000, s-maxage=31536000, immutable"
     );
     const toml = read("netlify.toml");
     const section = toml.split('for = "/assets/css/*"')[1]?.split("[[headers]]")[0] || "";
     assert.ok(section, "netlify.toml needs an /assets/css/* header rule");
-    assert.ok(section.includes('Cache-Control = "public, max-age=31536000, immutable"'));
+    assert.ok(
+      section.includes('Cache-Control = "public, max-age=31536000, s-maxage=31536000, immutable"')
+    );
   });
 
   /* ------------------------------------------------------ service worker */

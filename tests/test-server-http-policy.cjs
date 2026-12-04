@@ -22,9 +22,12 @@ const policies = [
   ["/assets/responsive-patch.css", "public, max-age=60, must-revalidate"],
   ["/src/cloud/auth-entry.js", "public, max-age=60, must-revalidate"],
   ["/styles/theme.css", "public, max-age=60, must-revalidate"],
-  ["/assets/chunks/w01.16217cc5.js", "public, max-age=31536000, immutable"],
-  ["/assets/fonts/inter-latin-wght-normal.woff2", "public, max-age=31536000, immutable"],
-  ["/assets/sounds/rain.mp3", "public, max-age=31536000, immutable"],
+  ["/assets/chunks/w01.16217cc5.js", "public, max-age=31536000, s-maxage=31536000, immutable"],
+  [
+    "/assets/fonts/inter-latin-wght-normal.woff2",
+    "public, max-age=31536000, s-maxage=31536000, immutable"
+  ],
+  ["/assets/sounds/rain.mp3", "public, max-age=31536000, s-maxage=31536000, immutable"],
   ["/assets/arise-logo.svg", "public, max-age=31536000, stale-while-revalidate=86400"]
 ];
 for (const [path, expected] of policies) assert.equal(cacheControlFor(path), expected, path);

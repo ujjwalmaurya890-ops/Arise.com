@@ -1165,13 +1165,31 @@ section("wiring: index.html + storage manifest + service worker");
   ok(tier3Idx !== -1 && dsaIdx > tier3Idx, "dsa widget loads after dsa-tier3 (card exists first)");
   ok(dsaIdx < devIdx && devIdx < ccIdx, "widget load order dsa → dev → command center");
   var sw = fs.readFileSync(path.join(__dirname, "service-worker.js"), "utf8");
+  var extMatch = sw.match(/EXTENDED_SHELL\s*=\s*\[([\s\S]*?)\]/);
+  var extended = JSON.parse("[" + extMatch[1] + "]");
+  var coreMatch = sw.match(/CORE_SHELL\s*=\s*\[([\s\S]*?)\]/);
+  if (coreMatch) extended = extended.concat(JSON.parse("[" + coreMatch[1] + "]"));
+  // Widget sources are bundled verbatim into the boot chunks, so pre-caching
+  // the plugin file as well would only download the same bytes twice (4.1 MB on
+  // first install). "Offline-safe" therefore means: either listed directly, or
+  // embedded in a chunk whose URL is in the extended list.
+  var manifestMatch = html.match(
+    /<script type="application\/json" id="arise-widget-manifest">([\s\S]*?)<\/script>/
+  );
+  var chunkFiles = manifestMatch ? JSON.parse(manifestMatch[1]).chunkFiles : {};
+  function offlineSafe(file) {
+    if (extended.indexOf(file) !== -1) return true;
+    return Object.keys(chunkFiles).some(function (chunk) {
+      return (chunkFiles[chunk] || []).indexOf(file) !== -1 && extended.indexOf(chunk) !== -1;
+    });
+  }
   [
     "./src/placement-engine.js",
     "./src/dsa-placement-engine-widget.js",
     "./src/dev-placement-engine-widget.js",
     "./src/placement-command-center-widget.js"
   ].forEach(function (f) {
-    ok(sw.indexOf('"' + f + '"') !== -1, "service worker precaches " + f);
+    ok(offlineSafe(f), "service worker keeps " + f + " available offline");
   });
   // storage manifest
   var ls = makeLocalStorage({});

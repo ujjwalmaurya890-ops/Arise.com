@@ -107,8 +107,15 @@ const tick = ms => new Promise(r => setTimeout(r, ms));
   );
 
   // 4. perf-lite drops the decorative progress sheen ------------------------
+  // The rule now ships in the pre-paint stylesheet index.html links (the inline
+  // <style> blocks were extracted so the shell HTML is not re-sent on every
+  // navigation). Either location satisfies the assertion.
+  const prePaintCss =
+    indexHtml +
+    "\n" +
+    fs.readFileSync(path.join(__dirname, "..", "styles", "shell-overrides.css"), "utf8");
   ok(
-    /\.perf-lite\s+\.progress-fill::after\s*\{\s*animation:\s*none/.test(indexHtml),
+    /\.perf-lite\s+\.progress-fill::after\s*\{\s*animation:\s*none/.test(prePaintCss),
     "perf-lite suppresses the decorative .progress-fill::after shimmer"
   );
 

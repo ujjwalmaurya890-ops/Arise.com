@@ -17,6 +17,12 @@ const manifest = JSON.parse(manifestMatch[1]);
 const files = manifest.scripts;
 if (files.length < 50) throw new Error("SCRIPTS parse looks wrong: " + files.length);
 
+// Files loaded directly by index.html (script tags / protected placeholders)
+// are not part of the chunk manifest and must never be dropped from the
+// offline shell even if they ever appear in it.
+const protectedSources = new Set(
+  [...idx.matchAll(/(?:data-src|src)="\.\/([^"]+)\.js"/g)].map(m => "./" + m[1])
+);
 const srcMap = new Map();
 let totalBytes = 0;
 for (const f of files) {
@@ -139,7 +145,18 @@ fs.writeFileSync(idxPath, idx);
 const swPath = path.join(root, "service-worker.js");
 let sw = fs.readFileSync(swPath, "utf8");
 let ext = JSON.parse(fs.readFileSync(path.join(__dirname, "sw-extended-base.json"), "utf8"));
-ext = chunkUrls.concat(ext);
+// The individual widget sources are embedded VERBATIM inside the chunks above,
+// so pre-caching them downloads up to 4.1 MB of duplicate JavaScript on a first
+// install (measured: 121 of the 160 base entries). Only sources that are not
+// bundled into a chunk stay in the offline list; the ?chunks=0 debug path still
+// works, it just relies on the network-or-cache branch of the fetch handler.
+const chunkedSources = new Set(files);
+const droppedSources = ext.filter(
+  entry => chunkedSources.has(entry) && !protectedSources.has(entry)
+);
+ext = chunkUrls.concat(
+  ext.filter(entry => !chunkedSources.has(entry) || protectedSources.has(entry))
+);
 sw = sw.replace(/EXTENDED_SHELL\s*=\s*\[[\s\S]*?\]/, () => "EXTENDED_SHELL=" + JSON.stringify(ext));
 fs.writeFileSync(swPath, sw);
 console.log(
@@ -148,7 +165,9 @@ console.log(
     chunkUrls.length +
     " chunks; SW extended list " +
     ext.length +
-    " entries"
+    " entries (" +
+    droppedSources.length +
+    " chunk-embedded sources not pre-cached)"
 );
 groups.forEach((g, i) => console.log(chunkUrls[i], g.length + " files"));
 console.log(

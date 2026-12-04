@@ -742,6 +742,14 @@
         sensitive: !1
       },
       {
+        key: "arise-reminder-center-v1",
+        owner: "src/reminder-center.js",
+        description:
+          "Reminder Center: opt-in day-level reminder preferences (daily digest, exam countdown lead days, grouped revision nudge, evening DSA-goal guard, morning/evening times, quiet hours) and bounded per-day notification dedupe markers. Deadlines are read from AriseNotifications.list() and today's plan from AriseDayPlan.today(); no source tracker is ever written. Reminders are only claimed while Arise is open; there is no push server. Per-event start alerts remain owned by Calendar Sync.",
+        schemaVersion: 1,
+        sensitive: !1
+      },
+      {
         key: "arise-resume-portfolio-v1",
         owner: "src/resume-portfolio.js",
         description:

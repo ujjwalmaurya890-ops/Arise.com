@@ -87,6 +87,12 @@
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
 
+# Consolidated, content-hashed shell stylesheet (see scripts/lib/css-bundle.mjs).
+[[headers]]
+  for = "/assets/css/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
 [[headers]]
   for = "/assets/fonts/*"
   [headers.values]

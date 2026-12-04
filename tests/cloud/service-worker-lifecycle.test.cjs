@@ -121,6 +121,47 @@ test("online navigation and fixed-name code prefer the current response, not a c
   }
 });
 
+test("immutable, content-hashed assets are answered from the cache without a network trip", async () => {
+  for (const url of [
+    "/assets/chunks/w03.e8b5595b.js",
+    "/assets/css/app.042d542577.css",
+    "/assets/fonts/inter-latin-wght-normal.woff2",
+    "/assets/sounds/rain.mp3"
+  ]) {
+    const w = worker();
+    await w.cache.put(url, new Response("cached-bytes"));
+    const response = await w.dispatch("fetch", {
+      request: request(url, { destination: url.endsWith(".css") ? "style" : "script" })
+    });
+    assert.equal(await response.text(), "cached-bytes", url + " must come from the cache");
+    await Promise.all(w.work);
+    assert.deepEqual(w.fetched, [], url + " must not touch the network");
+  }
+});
+
+test("an immutable asset that is not cached is fetched and stored for the next visit", async () => {
+  const w = worker();
+  const response = await w.dispatch("fetch", {
+    request: request("/assets/chunks/w04.b08820e8.js", { destination: "script" })
+  });
+  assert.equal(await response.text(), "network");
+  await Promise.all(w.work);
+  assert.equal(w.fetched.length, 1);
+  assert.ok(w.entries.size >= 1, "the fetched chunk is cached for offline use");
+});
+
+test("a fixed-name script is still revalidated even when cached (a deploy must win)", async () => {
+  for (const url of ["/assets/app-analytics.js", "/styles/theme.css", "/src/app-icons.js"]) {
+    const w = worker();
+    await w.cache.put(url, new Response("old"));
+    const response = await w.dispatch("fetch", {
+      request: request(url, { destination: url.endsWith(".css") ? "style" : "script" })
+    });
+    assert.equal(await response.text(), "network", url + " must not be served from the cache");
+    await Promise.all(w.work);
+  }
+});
+
 test("offline navigation uses the cached shell for a route not previously visited", async () => {
   const w = worker({
     fetch: async () => {

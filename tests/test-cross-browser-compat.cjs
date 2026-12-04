@@ -20,7 +20,12 @@ function walk(dir, out) {
       e.name === "node_modules" ||
       e.name === "chunks" ||
       e.name === "netlify" ||
-      e.name === "upgrade"
+      e.name === "upgrade" ||
+      // Build outputs are copies of source that this scan already covers, and
+      // dist/assets/css/app.<hash>.css is the whole shell concatenated into one
+      // file (it contains the vendored Tailwind sheet this scan skips by name).
+      e.name === "dist" ||
+      e.name === ".test-artifacts"
     )
       continue;
     const p = path.join(dir, e.name);

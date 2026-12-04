@@ -5,6 +5,7 @@ import { spawnSync } from "node:child_process";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { publicCacheVersion } from "./lib/public-cache-version.mjs";
+import { consolidateShellCss } from "./lib/css-bundle.mjs";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const result = spawnSync(process.execPath, ["scripts/tools/build-widget-chunks.cjs"], {
   cwd: root,
@@ -80,6 +81,32 @@ const cssFiles = [
   path.join(output, "assets", "responsive-patch.css")
 ];
 const cssStats = await minifyDir(cssFiles, "css");
+
+// Consolidate the shell stylesheets AFTER minification so the hashed bundle is
+// the exact bytes that get served. One blocking sheet instead of 31 removes 30
+// request round trips from every cold start and every service-worker
+// revalidation, and makes the file safely cacheable as immutable.
+const cssBundle = await consolidateShellCss(output);
+if (cssBundle.applied) {
+  // The bundle is generated after the minify walk, so minify it explicitly.
+  const raw = await readFile(path.join(output, cssBundle.bundleHref.replace(/^\.\//, "")), "utf8");
+  const res = await transform(raw, {
+    loader: "css",
+    minify: true,
+    target: "es2022",
+    legalComments: "none"
+  });
+  await writeFile(path.join(output, cssBundle.bundleHref.replace(/^\.\//, "")), res.code);
+  console.log(
+    "Shell CSS: " +
+      cssBundle.files +
+      " stylesheets -> " +
+      cssBundle.bundleHref +
+      " (" +
+      Math.round(Buffer.byteLength(res.code, "utf8") / 1024) +
+      " KiB)"
+  );
+}
 
 // Public deliverable must not contain privileged code, configs, tests or env files.
 for (const forbidden of ["server", "netlify", ".env", ".git", "node_modules", "config", "tests"]) {

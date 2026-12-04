@@ -89,6 +89,51 @@ function cacheable(request, response) {
   return !(type.includes("text/html") && /\.(?:js|css|json|webmanifest)$/.test(pathname));
 }
 
+// --- Cache strategy for static assets -------------------------------------
+//
+// The extended cache below holds several MB of JS/CSS after install, and the
+// worker used to answer EVERY script and stylesheet with networkFirst(): a real
+// network round trip in front of bytes the browser already held locally. That
+// is correct for URLs whose contents can change under a fixed name, and wrong
+// for the ones the server itself declares immutable.
+//
+//   cacheFirst: /assets/chunks/wNN.<hash>.js, /assets/css/app.<hash>.css,
+//               /assets/fonts/*, /assets/sounds/*
+//     These are exactly the paths server/http-policy.cjs, netlify.toml and
+//     vercel.json serve as `public, max-age=31536000, immutable`. Hashed names
+//     change whenever their bytes change and the vendored font/sound files are
+//     pinned by that same header, so a cached copy cannot be out of date — a
+//     repeat visit must not pay a round trip for it.
+//
+//   networkFirst (unchanged): documents/navigations, /assets/cloud-auth.js,
+//               /src/cloud/* (auth code is security-sensitive), and every
+//               fixed-name script or stylesheet (app-bundle.js, app-styles.css,
+//               app-analytics.js, /src/*, /styles/*). Those names can be
+//               replaced by a deploy, and
+//               tests/cloud/service-worker-lifecycle.test.cjs pins the rule that
+//               code with a stable name is never served from a stale copy.
+function assetIsImmutable(pathname) {
+  return (
+    /^\/assets\/chunks\/w\d+\.[a-f0-9]+\.js$/.test(pathname) ||
+    /^\/assets\/css\/app\.[a-f0-9]+\.css$/.test(pathname) ||
+    pathname.startsWith("/assets/fonts/") ||
+    pathname.startsWith("/assets/sounds/")
+  );
+}
+
+async function cacheFirst(request) {
+  const cache = await caches.open(CACHE_NAME);
+  const cached = await cache.match(request);
+  if (cached) return cached;
+  try {
+    const response = await fetch(request);
+    if (cacheable(request, response)) await cache.put(request, response.clone()).catch(() => {});
+    return response;
+  } catch (_) {
+    return Response.error();
+  }
+}
+
 async function fillExtendedCache() {
   const cache = await caches.open(CACHE_NAME);
   let failures = 0,
@@ -100,9 +145,13 @@ async function fillExtendedCache() {
     while (queue.length) {
       const url = queue.shift();
       const isChunk = url.startsWith("./assets/chunks/");
-      // Only bundled source files are redundant. Analytics is a standalone lazy
-      // asset and must still be available offline after the extended cache fills.
-      if (chunksOk && url.startsWith("./src/") && url.endsWith(".js")) continue;
+      // Individual widget sources are redundant: every one of them is embedded
+      // verbatim inside the generated chunks, which are cached first in this
+      // list. The old guard only skipped them AFTER the first chunk landed, so
+      // a first install downloaded ~3.4 MB of duplicate JavaScript. The
+      // `?chunks=0` source-file path still works, it just isn't pre-warmed;
+      // it falls back to the network-or-cache branch of the fetch handler.
+      if (url.startsWith("./src/") && url.endsWith(".js") && chunksOk) continue;
       if (await cache.match(url)) continue;
       try {
         const request = new Request(url, { cache: "no-cache" });
@@ -185,16 +234,28 @@ self.addEventListener("fetch", event => {
   )
     return;
   const documentRequest = request.mode === "navigate" || request.destination === "document";
-  const secureScript =
-    url.pathname === "/assets/cloud-auth.js" || url.pathname.startsWith("/src/cloud/");
-  const hashedChunk = /\/assets\/chunks\/w\d+\.[a-f0-9]+\.js$/.test(url.pathname);
+  // Auth code must never be served from a stale copy, whatever its name.
+  if (url.pathname === "/assets/cloud-auth.js" || url.pathname.startsWith("/src/cloud/")) {
+    event.respondWith(networkFirst(event, documentRequest, true));
+    return;
+  }
+  if (documentRequest) {
+    event.respondWith(networkFirst(event, true, false));
+    return;
+  }
+  // Immutable assets (see assetIsImmutable): the browser's HTTP cache would
+  // answer these anyway, but the worker must not put a network round trip in
+  // front of bytes it already holds.
+  if (assetIsImmutable(url.pathname)) {
+    event.respondWith(cacheFirst(request));
+    return;
+  }
   const mutableAsset =
-    !hashedChunk &&
-    (/\.(?:js|css|json|webmanifest)$/.test(url.pathname) ||
-      request.destination === "script" ||
-      request.destination === "style");
-  if (documentRequest || secureScript || mutableAsset) {
-    event.respondWith(networkFirst(event, documentRequest, secureScript));
+    /\.(?:js|css|json|webmanifest)$/.test(url.pathname) ||
+    request.destination === "script" ||
+    request.destination === "style";
+  if (mutableAsset) {
+    event.respondWith(networkFirst(event, false, false));
     return;
   }
   event.respondWith(

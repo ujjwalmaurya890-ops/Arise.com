@@ -51,8 +51,12 @@ function cacheControlFor(urlPath) {
   if (pathname.startsWith("/assets/") && pathname.endsWith(".json"))
     return "public, max-age=60, must-revalidate";
   if (pathname === "/assets/cloud-auth.js") return "no-cache, must-revalidate";
+  // Content-hashed output (chunk names carry their digest; the consolidated
+  // shell CSS is emitted as assets/css/app.<hash>.css) and the vendored media
+  // never change under the same name, so they are safe to pin for a year.
   if (
     pathname.startsWith("/assets/chunks/") ||
+    pathname.startsWith("/assets/css/") ||
     pathname.startsWith("/assets/fonts/") ||
     pathname.startsWith("/assets/sounds/")
   ) {

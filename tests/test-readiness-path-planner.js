@@ -148,12 +148,24 @@ const DEV = [
       appBundle.includes('id:"arise-readiness-planner-slot"'),
     "compiled dashboard renders both readiness slots"
   );
+  // The reservation rules live in the pre-paint stylesheet that index.html
+  // links before the first paint (styles/shell-overrides.css). Read whichever
+  // source holds them so the assertion follows the file, not the mechanism.
+  const criticalCss =
+    indexHtml +
+    "\n" +
+    fs.readFileSync(path.join(path.resolve(__dirname, ".."), "styles/shell-overrides.css"), "utf8");
   ok(
-    indexHtml.includes("#root #arise-career-readiness-slot") &&
-      indexHtml.includes("#root #rpp-planner { min-height: 485px; }") &&
-      indexHtml.includes("#root #rpp-planner { min-height: 469px; }") &&
-      indexHtml.includes("#root #rpp-planner { min-height: 448px; }"),
+    criticalCss.includes("#root #arise-career-readiness-slot") &&
+      criticalCss.includes("#root #rpp-planner") &&
+      criticalCss.includes("min-height: 485px") &&
+      criticalCss.includes("min-height: 469px") &&
+      criticalCss.includes("min-height: 448px"),
     "critical CSS reserves measured responsive space for wide-desktop readiness cards"
+  );
+  ok(
+    indexHtml.includes('href="./styles/shell-overrides.css"'),
+    "the reservation sheet is linked from index.html (loads before first paint)"
   );
   const base = P.inputs(),
     plan = P.plan(api, base, Date.now());

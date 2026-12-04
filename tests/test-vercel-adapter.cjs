@@ -30,9 +30,9 @@ const { adapt } = require(path.join(root, "api/_netlify-adapter.cjs"));
   for (const [source, value] of [
     ["/index.html", "no-cache, no-store, must-revalidate"],
     ["/service-worker.js", "no-cache, no-store, must-revalidate"],
-    ["/assets/chunks/:path*", "public, max-age=31536000, immutable"],
-    ["/assets/fonts/:path*", "public, max-age=31536000, immutable"],
-    ["/assets/sounds/:path*", "public, max-age=31536000, immutable"],
+    ["/assets/chunks/:path*", "public, max-age=31536000, s-maxage=31536000, immutable"],
+    ["/assets/fonts/:path*", "public, max-age=31536000, s-maxage=31536000, immutable"],
+    ["/assets/sounds/:path*", "public, max-age=31536000, s-maxage=31536000, immutable"],
     ["/assets/*.json", "public, max-age=60, must-revalidate"],
     ["/src/:path*", "public, max-age=60, must-revalidate"],
     ["/styles/:path*", "public, max-age=60, must-revalidate"],
@@ -47,9 +47,9 @@ const { adapt } = require(path.join(root, "api/_netlify-adapter.cjs"));
   for (const [route, cache] of [
     ["/index.html", "no-cache, no-store, must-revalidate"],
     ["/service-worker.js", "no-cache, no-store, must-revalidate"],
-    ["/assets/chunks/*", "public, max-age=31536000, immutable"],
-    ["/assets/fonts/*", "public, max-age=31536000, immutable"],
-    ["/assets/sounds/*", "public, max-age=31536000, immutable"],
+    ["/assets/chunks/*", "public, max-age=31536000, s-maxage=31536000, immutable"],
+    ["/assets/fonts/*", "public, max-age=31536000, s-maxage=31536000, immutable"],
+    ["/assets/sounds/*", "public, max-age=31536000, s-maxage=31536000, immutable"],
     ["/assets/*.json", "public, max-age=60, must-revalidate"],
     ["/api/*", "no-store, private"]
   ]) {

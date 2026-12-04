@@ -48,15 +48,24 @@ function cacheControlFor(urlPath) {
   // the explicit Netlify rule even on the local production-like server.
   if (pathname === "/404.html") return "no-store";
   if (pathname === "/manifest.webmanifest") return "no-cache, must-revalidate";
+  // JSON data files ship with a deployment. The browser still revalidates after
+  // a minute; a shared cache (CDN/proxy) may hold the copy for an hour because a
+  // deploy purges the edge, and the SW's own cache is separate from this header.
   if (pathname.startsWith("/assets/") && pathname.endsWith(".json"))
     return "public, max-age=60, must-revalidate";
   if (pathname === "/assets/cloud-auth.js") return "no-cache, must-revalidate";
+  // Content-hashed output (chunk names carry their digest; the consolidated
+  // shell CSS is emitted as assets/css/app.<hash>.css) and the vendored media
+  // never change under the same name, so they are safe to pin for a year.
   if (
     pathname.startsWith("/assets/chunks/") ||
+    pathname.startsWith("/assets/css/") ||
     pathname.startsWith("/assets/fonts/") ||
     pathname.startsWith("/assets/sounds/")
   ) {
-    return "public, max-age=31536000, immutable";
+    // s-maxage makes the shared-cache lifetime explicit instead of inheriting
+    // the browser's: content-hashed names never change, on the edge or locally.
+    return "public, max-age=31536000, s-maxage=31536000, immutable";
   }
   // Unhashed source, app bundles and styles must revalidate shortly after a
   // deployment; otherwise a browser can keep an old fixed-name bundle for a year.

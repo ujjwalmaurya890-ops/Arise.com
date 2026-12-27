@@ -1,0 +1,8 @@
+# Default owner for everything in the repository.
+*                       @ujjwalmaurya890-ops
+# Security-sensitive areas receive explicit review.
+/netlify/               @ujjwalmaurya890-ops
+/api/                   @ujjwalmaurya890-ops
+/src/cloud/             @ujjwalmaurya890-ops
+/firestore.rules        @ujjwalmaurya890-ops
+/.github/workflows/     @ujjwalmaurya890-ops

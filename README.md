@@ -34,12 +34,12 @@ Preview, and Development as needed): `FIREBASE_WEB_API_KEY`,
 `FIREBASE_SERVICE_ACCOUNT_JSON`, and optional `ANTHROPIC_API_KEY`. Never expose
 the service-account or Anthropic secrets with a `VITE_`/`PUBLIC_` prefix.
 
-| Concern | Netlify (current live site) | Vercel |
-| --- | --- | --- |
-| Build / publish | `npm run build` / `dist` (`netlify.toml`) | `npm run build` / `dist` (`vercel.json`) |
-| Function entrypoints | `netlify/functions/*.js` | `api/*.js` adapters to the same Netlify handlers |
-| Public API | `/api/*` rewrites in `netlify.toml` | `/api/*` rewrites in `vercel.json` |
-| Environment setup | Site configuration → Environment variables; set Functions scope | Project Settings → Environment Variables; select each required environment |
+| Concern                 | Netlify (current live site)                                       | Vercel                                                                      |
+| ----------------------- | ----------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| Build / publish         | `npm run build` / `dist` (`netlify.toml`)                         | `npm run build` / `dist` (`vercel.json`)                                    |
+| Function entrypoints    | `netlify/functions/*.js`                                          | `api/*.js` adapters to the same Netlify handlers                            |
+| Public API              | `/api/*` rewrites in `netlify.toml`                               | `/api/*` rewrites in `vercel.json`                                          |
+| Environment setup       | Site configuration → Environment variables; set Functions scope   | Project Settings → Environment Variables; select each required environment  |
 | Security/cache contract | CSP, API `no-store`, SPA asset exclusions, and revalidation rules | Must preserve the same contract; checked by `tests/test-vercel-adapter.cjs` |
 
 Both hosting configurations are expected to preserve the same CSP, API no-store
@@ -52,7 +52,6 @@ against both configs. `npm run lint` (syntax + Prettier)
 runs in CI. `assets/app-bundle.js` is a vendored compiled React shell with
 no source in this repo — see [docs/APP-BUNDLE-PROVENANCE.md](docs/APP-BUNDLE-PROVENANCE.md).
 `assets/chunks/` is generated and git-ignored. The old shared-code `/api/sync` is retired (HTTP 410); never redeploy its unauthenticated implementation.
-
 
 ## Engineering audit — 2026-10-30
 
@@ -75,56 +74,76 @@ With the built site running, `npm run test:browser:engineering` checks route lay
 
 ### In-app diagnostics worth knowing
 
-| Need | Open |
-| --- | --- |
+| Need                                                          | Open                                                   |
+| ------------------------------------------------------------- | ------------------------------------------------------ |
 | Which shell version is serving the page, update/offline state | the status notice from `window.ArisePwaStatus.state()` |
-| Which widgets or updaters failed | `window.__ariseWidgetFailureReport.failures()` |
-| Chunk retry attempts | `window.AriseReliability.attempts()` |
-| Mutation-bus traffic and filtering | `window.ArisePerf.snapshot()` |
-| Study-time reconciliation (three writers) | `window.AriseFocusAudit.reconcile()` |
-| Two-week load plan with per-day drivers | `window.AriseHorizon.summary()` |
-| One row per progress area | `window.AriseProgress.overview()` |
-| A backup file before restoring it | `window.AriseBackupIntegrity.inspect(snapshot)` |
+| Which widgets or updaters failed                              | `window.__ariseWidgetFailureReport.failures()`         |
+| Chunk retry attempts                                          | `window.AriseReliability.attempts()`                   |
+| Mutation-bus traffic and filtering                            | `window.ArisePerf.snapshot()`                          |
+| Study-time reconciliation (three writers)                     | `window.AriseFocusAudit.reconcile()`                   |
+| Two-week load plan with per-day drivers                       | `window.AriseHorizon.summary()`                        |
+| One row per progress area                                     | `window.AriseProgress.overview()`                      |
+| A backup file before restoring it                             | `window.AriseBackupIntegrity.inspect(snapshot)`        |
 
 ## ✨ Core Features
 
 ### 📚 Academic Management
+
 - Organize your academic journey and learning resources.
 - Track attendance, CGPA, syllabus progress, and academic goals.
 - Keep important study information accessible in one place.
+- Close the book: the **Recall Deck** turns syllabus units, note titles and weak
+  interview answers into spaced-repetition cards, with due counts that are real
+  and a review history you can audit.
 
 ### 💻 DSA & Coding Practice
+
 - Practice Data Structures and Algorithms.
 - Organize coding practice and track your learning progress.
 - Build consistency in problem-solving and competitive programming.
+- The mistake journal feeds the same Recall Deck, so a problem you got wrong
+  comes back as a retrieval prompt instead of a note you never re-read.
 
 ### 🎯 Placement Preparation
+
 - Prepare for technical interviews and placement opportunities.
 - Organize interview preparation and career goals.
 - Develop skills relevant to software engineering roles.
+- Practise out loud with **Speak Drill** — pace, fillers and pauses measured
+  on-device; audio never leaves the browser, and no AI grade is invented.
+- Rehearse **Design Drill** cases with a timed attempt and an anchored 0–2
+  rubric; missed concepts can become Recall Deck cards in one click.
 
 ### 🚀 Project & Portfolio Management
+
 - Organize personal and academic projects.
 - Track project progress and development goals.
 - Support your journey toward building a stronger developer portfolio.
 
 ### 🏆 Hackathon Management
+
 - Keep track of hackathons and project-building opportunities.
 - Organize participation plans and development tasks.
 - Encourage collaboration, experimentation, and practical learning.
 
 ### ⚡ Productivity & Focus Tools
+
 - Use focus timers and productivity tools to structure study sessions.
 - Track habits and learning goals.
 - Organize notes, tasks, and study activities.
 - Build consistent learning routines.
+- Share the weekly numbers — and nothing else — with a **Study Pod**, or take
+  your whole vault with you as a **Markdown export** (Obsidian/Notion-ready,
+  from Backup & Restore).
 
 ### 📊 Progress Tracking & Analytics
+
 - Monitor learning activities and personal goals.
 - Review progress to identify areas that need improvement.
 - Stay motivated through structured tracking.
 
 ### 🎨 Modern User Experience
+
 - Clean and student-friendly interface.
 - Responsive layouts for supported screen sizes.
 - Organized navigation across learning and productivity features.
@@ -136,17 +155,17 @@ With the built site running, `npm run test:browser:engineering` checks route lay
 
 The project uses modern web technologies to deliver an interactive student-focused experience.
 
-| Technology | Purpose |
-|---|---|
-| HTML5 | Webpage structure |
-| CSS3 | Styling, layouts, and responsive design |
-| JavaScript (ES6+) | Interactive features and application logic |
-| React-based UI components | Interface and dashboard components, where used |
-| Node.js & npm | Development tooling and package management |
+| Technology                          | Purpose                                                                       |
+| ----------------------------------- | ----------------------------------------------------------------------------- |
+| HTML5                               | Webpage structure                                                             |
+| CSS3                                | Styling, layouts, and responsive design                                       |
+| JavaScript (ES6+)                   | Interactive features and application logic                                    |
+| React-based UI components           | Interface and dashboard components, where used                                |
+| Node.js & npm                       | Development tooling and package management                                    |
 | Firebase Authentication / Firestore | Google identity, private approved-account policy, UID-isolated cloud progress |
-| Browser APIs | Account-scoped cache, durable pending queue, consented legacy migration |
-| Netlify | Website hosting and deployment |
-| Netlify Functions | Server-side integrations, where configured |
+| Browser APIs                        | Account-scoped cache, durable pending queue, consented legacy migration       |
+| Netlify                             | Website hosting and deployment                                                |
+| Netlify Functions                   | Server-side integrations, where configured                                    |
 
 ---
 
@@ -257,6 +276,13 @@ Please ensure your changes are tested and relevant to the project's goals.
 - Store sensitive credentials in environment variables.
 - Validate external integrations and handle errors appropriately.
 - Review data-storage and privacy behavior before deploying changes.
+- Speak Drill audio is processed by the browser's speech recognition and is
+  never uploaded; transcripts are stored only when explicitly enabled.
+- A Study Pod shares derived numbers only (minutes, done flag, streak) with the
+  accounts you invite. Notes, problem names and applications are never sent.
+- The Markdown vault export is one-way and allowlisted: it reads seven data
+  stores, never credential-shaped keys, and it cannot be restored into Arise.
+  Use the JSON/ZIP backup for restore.
 
 ---
 
@@ -276,4 +302,4 @@ Built with curiosity, consistency, and a passion for technology.
 
 ⭐ **If you find Arise CSE useful, consider starring the repository and sharing it with fellow CSE students.**
 
-*Learn consistently. Build practically. Grow relentlessly.* 🚀
+_Learn consistently. Build practically. Grow relentlessly._ 🚀

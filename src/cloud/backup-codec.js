@@ -17,6 +17,7 @@ export { fingerprint } from "./sync-engine.js";
 const ABORT_MESSAGE = "Backup cancelled before anything changed.";
 const SKIP_KEYS = ["__proto__", "constructor", "prototype"];
 const MAX_BACKUP_BYTES = 512 * 1024 * 1024;
+const SECRET_PATH = /(^|\/)(\.env|credentials|service-account)|\.pem$|\.key$/i;
 
 function abortError() {
   const error = new Error(ABORT_MESSAGE);
@@ -301,6 +302,25 @@ export async function readBackupFile(file, options = {}) {
   const parsed = JSON.parse(text.replace(/^\uFEFF/, ""));
   report(onProgress, { phase: "done", fraction: 1 });
   return parsed;
+}
+
+/* Zip a plain { path: text } map. Used by the Markdown vault export
+   (src/markdown-export.js) so fflate stays in this one module instead of being
+   duplicated in a second script. Paths are normalised and any traversal segment
+   is dropped, because the archive is meant to be extracted by another tool. */
+export async function zipFiles(entries) {
+  const data = {};
+  Object.keys(entries || {}).forEach(path => {
+    const safe = String(path).replace(/\\/g, "/").replace(/^\/+/, "").slice(0, 300);
+    if (!safe || safe.split("/").includes("..") || SECRET_PATH.test(safe)) return;
+    data[safe] = strToU8(String(entries[path] == null ? "" : entries[path]));
+  });
+  const names = Object.keys(data);
+  if (!names.length) throw new Error("Nothing to export.");
+  if (names.length > 4000) throw new Error("Too many files for one archive.");
+  return new Promise((resolve, reject) =>
+    zip(data, { level: 6 }, (error, result) => (error ? reject(error) : resolve(result)))
+  );
 }
 
 export async function downloadZip(snapshot, options = {}) {

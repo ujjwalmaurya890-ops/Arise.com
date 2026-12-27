@@ -6,6 +6,53 @@ them.
 
 ## Unreleased
 
+### Recall Deck, Speak Drill, Study Pod, Design Drill and Markdown export
+
+Five practice/data-ownership surfaces, each owning exactly one store and reading
+others only through their public APIs. Full file map in
+[`docs/ADDONS-IMPLEMENTED.md`](docs/ADDONS-IMPLEMENTED.md).
+
+- **Recall Deck** (`src/recall-deck-widget.js`, `src/srs.js`,
+  `styles/recall-deck.css`): the exam tracker could schedule a "recall" block
+  and the interview loop remembered weak answers, but there was no card bank.
+  Cards come from four explicit sources (core prompts, syllabus units, note
+  titles, weak answers), imports are idempotent, grading is SM-2 through the
+  shared scheduler, and due counts are computed from the stored schedule.
+  Owns `arise-recall-deck-v1` (2000 cards, 600 reviews).
+- **Speak Drill** (`src/speak-drill-widget.js`): timed out-loud answers with
+  on-device delivery metrics (pace excluding leading silence, fillers, pauses
+  over two seconds, time to first sentence). Audio never leaves the browser and
+  transcripts are opt-in; browsers without speech recognition get a timed loop
+  and an honest "no metrics here" state instead of a fabricated 0 wpm. Owns
+  `arise-speak-drill-v1` (settings, current session, 20 summaries).
+- **Study Pod** (`src/study-pod-widget.js`, `server/pod.cjs`, `api/pod.js`,
+  `netlify/functions/pod.js`): the one deliberate exception to UID isolation —
+  an opt-in pod sharing derived numbers only (display name, commitment, done
+  flag, minutes, last seven days). Membership is a server-issued, hashed-at-rest
+  invite code; notes, problem names, applications, focus details, email and uid
+  are never in the pod document. The client caches the last snapshot so offline
+  shows last-known numbers with a timestamp. Owns `arise-study-pod-v1` (cache).
+- **Design Drill** (`src/design-drill-widget.js`, `assets/design-cases.json`):
+  12 HLD/LLD cases with anchored 0–2 rubrics and follow-ups, one timed attempt
+  at a time, `percent` derived from the real rubric length, at most 30 attempts
+  with bounded notes. Missed concepts become Recall Deck cards on a click.
+  Owns `arise-design-drill-v1`.
+- **Markdown vault export** (`src/markdown-export.js`, `zipFiles` in
+  `src/cloud/backup-codec.js`): one-way, user-initiated export from Backup &
+  Restore to `index.md` plus `notes/`, `wiki/`, `dsa/`, `interview/`, `design/`
+  and `recall/` Markdown, each with YAML front matter. The allowlist is exactly
+  seven stores — credential-shaped keys are reported as skipped, never read.
+  Limits (2000 files, 4 MiB each, 25 MiB total, 400 items per source) truncate
+  with a warning in the index. Uses the existing `fflate` bundle via
+  `AriseBackupCodec.zipFiles`, or a single `.md` fallback. Not restorable, and
+  the index says so.
+- **Verification:** 403 assertions across eight suites (recall 60, speak 47, pod
+  69 + 38 UI, design 43, markdown 59, wiring 87) plus the Vercel adapter test; new keys
+  registered in `src/storage-keys.js` and the cloud allowlist;
+  `npm run build:chunks`, `npm test`, `npm run audit:storage`, `npm run lint`
+  and `npm run build` all pass, with the new scripts and styles in the offline
+  shell.
+
 ### Reminder Center
 
 - **Day-level browser reminders, opt-in** (`src/reminder-center.js`, Dashboard

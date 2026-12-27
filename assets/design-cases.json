@@ -1,0 +1,234 @@
+{
+  "version": 1,
+  "description": "System design and low-level design drills. Each rubric item is scored 0-2 by the user after the attempt; anchors describe what a complete answer names. No model answer is stored, and Arise does not auto-grade.",
+  "cases": [
+    {
+      "id": "hld-url-shortener",
+      "title": "URL shortener",
+      "track": "hld",
+      "difficulty": "easy",
+      "minutes": 30,
+      "prompt": "Design a service that turns long URLs into short links, redirects users, and reports click counts.",
+      "functional": ["Create a short code for a URL", "Redirect with minimal latency", "Per-link click analytics", "Links can expire"],
+      "nonFunctional": ["Read-heavy: 100:1 reads to writes", "Redirect p99 under 100 ms", "Short codes must not collide"],
+      "rubric": [
+        { "id": "capacity", "label": "Capacity estimate", "anchors": ["Names writes/s and reads/s with a storage growth estimate", "Says how many codes fit in the chosen alphabet/length"] },
+        { "id": "api", "label": "API and key generation", "anchors": ["POST /links and GET /{code} with status codes", "Explains base62 vs hash vs counter for code generation and collision handling"] },
+        { "id": "storage", "label": "Storage choice", "anchors": ["Key-value store keyed by code with the long URL as value", "Explains why a relational row per click is a bad idea at read volume"] },
+        { "id": "hotpath", "label": "Redirect hot path", "anchors": ["Cache in front of the store with a stated TTL", "Explains what happens on a cache miss and how expiry is enforced"] },
+        { "id": "analytics", "label": "Analytics without slowing redirects", "anchors": ["Writes are async (queue or log), not on the redirect path", "States the accuracy/latency trade-off of the chosen pipeline"] }
+      ],
+      "followUps": ["How would you prevent someone enumerating all links?", "What changes if a link must be editable?"],
+      "concepts": ["base62 encoding", "read-through cache", "async write pipeline", "consistent hashing"]
+    },
+    {
+      "id": "hld-rate-limiter",
+      "title": "Distributed rate limiter",
+      "track": "hld",
+      "difficulty": "medium",
+      "minutes": 30,
+      "prompt": "Design a rate limiter used by many API servers that must agree on a per-user budget.",
+      "functional": ["Limit requests per user per window", "Return a retry hint on rejection", "Different limits per plan", "Work across many app servers"],
+      "nonFunctional": ["Adds under 5 ms to each request", "Survives a limiter node failure", "Cannot be bypassed by a client retry storm"],
+      "rubric": [
+        { "id": "algorithm", "label": "Algorithm choice", "anchors": ["Compares fixed window, sliding window and token bucket", "Names the burst behaviour each one allows"] },
+        { "id": "state", "label": "Shared state", "anchors": ["Counters live in a fast shared store with atomic increments", "Explains key design and expiry to avoid unbounded growth"] },
+        { "id": "failure", "label": "Failure policy", "anchors": ["States fail-open vs fail-closed per endpoint and why", "Handles the store being unavailable without stalling every request"] },
+        { "id": "placement", "label": "Where it runs", "anchors": ["Gateway/middleware placement, not inside each handler", "How identity is derived so a client cannot spoof it"] },
+        { "id": "observability", "label": "Limits are explainable", "anchors": ["Response headers and metrics for allowed/denied", "How you would tune a limit from real traffic"] }
+      ],
+      "followUps": ["How do you bill overage fairly?", "What breaks if the clock across nodes drifts?"],
+      "concepts": ["token bucket", "atomic increment", "fail-open", "hot key"]
+    },
+    {
+      "id": "hld-chat",
+      "title": "Chat with groups",
+      "track": "hld",
+      "difficulty": "medium",
+      "minutes": 40,
+      "prompt": "Design 1:1 and small-group chat with delivery receipts and offline delivery.",
+      "functional": ["Send and receive messages", "Group membership", "Read receipts", "Offline delivery and history"],
+      "nonFunctional": ["Sub-second delivery for online users", "Ordering per conversation", "No duplicate messages after reconnect"],
+      "rubric": [
+        { "id": "transport", "label": "Realtime transport", "anchors": ["WebSocket (or long-poll fallback) with a stated reconnect policy", "Explains how a device resumes from its last acknowledged message"] },
+        { "id": "ordering", "label": "Ordering and ids", "anchors": ["Server-assigned sequence per conversation", "Idempotency key so a retry does not duplicate"] },
+        { "id": "storage", "label": "Message storage", "anchors": ["Partitioned by conversation, bounded history per device", "Index for 'messages after X' rather than scanning"] },
+        { "id": "fanout", "label": "Fan-out", "anchors": ["Per-recipient delivery queues for small groups", "State where this approach stops working for large groups"] },
+        { "id": "receipts", "label": "Receipts and presence", "anchors": ["Receipts are separate, lossy events", "Explains why presence is not stored as durable state"] }
+      ],
+      "followUps": ["How would you add end-to-end encryption?", "What would you change for a 10k-member channel?"],
+      "concepts": ["WebSocket fan-out", "idempotency key", "per-conversation sequence", "presence TTL"]
+    },
+    {
+      "id": "hld-feed",
+      "title": "Social feed",
+      "track": "hld",
+      "difficulty": "medium",
+      "minutes": 35,
+      "prompt": "Design a feed that shows recent posts from people and pages a user follows.",
+      "functional": ["Publish a post", "Follow accounts", "Ranked home feed", "Paginate without duplicates"],
+      "nonFunctional": ["Feed loads in under 300 ms", "A celebrity account with 10M followers can post", "Eventual consistency is acceptable"],
+      "rubric": [
+        { "id": "model", "label": "Feed model", "anchors": ["Compares fan-out on write and fan-out on read", "Names the celebrity/hot-key case explicitly"] },
+        { "id": "hybrid", "label": "Hybrid strategy", "anchors": ["Precomputed timelines for normal accounts, merge at read for large ones", "States the freshness trade-off"] },
+        { "id": "ranking", "label": "Ranking", "anchors": ["Candidate generation then scoring, not a full sort of everything", "Features named without pretending to know the weights"] },
+        { "id": "pagination", "label": "Pagination", "anchors": ["Cursor on a stable sort key, not OFFSET", "Deduplication when new posts arrive mid-scroll"] },
+        { "id": "cache", "label": "Caching", "anchors": ["Timeline cache with invalidation on follow/unfollow", "Bounded memory per user"] }
+      ],
+      "followUps": ["How do you stop a 10M-follower post from melting the fan-out workers?", "What does 'fresh feed' mean for a newly followed account?"],
+      "concepts": ["fan-out", "cursor pagination", "celebrity problem", "timeline cache"]
+    },
+    {
+      "id": "hld-payments",
+      "title": "Wallet transfer",
+      "track": "hld",
+      "difficulty": "hard",
+      "minutes": 45,
+      "prompt": "Design a wallet transfer between two users where the money must never be created or lost.",
+      "functional": ["Transfer between wallets", "Show balance and statement", "Retry a failed transfer", "Refund/reversal"],
+      "nonFunctional": ["Exactly-once effect per transfer request", "No double spend under concurrent requests", "Full audit trail"],
+      "rubric": [
+        { "id": "atomicity", "label": "Atomic debit and credit", "anchors": ["Single transaction or saga with compensation named", "Where the lock/version check is taken"] },
+        { "id": "idempotency", "label": "Idempotency", "anchors": ["Client request id stored and reused on retry", "What is returned for a duplicate request"] },
+        { "id": "ledger", "label": "Ledger design", "anchors": ["Append-only entries with a derived balance, not a mutated number only", "How you prove the ledger balances"] },
+        { "id": "ordering", "label": "Concurrency", "anchors": ["Row lock or optimistic version on both wallets", "Why consistent lock ordering prevents deadlock"] },
+        { "id": "failure", "label": "Failure and reversal", "anchors": ["Retry semantics for a timeout where the outcome is unknown", "Reversal as a new entry, not an edit"] }
+      ],
+      "followUps": ["How would you reconcile against a bank statement nightly?", "What is your rule for a transfer stuck pending for an hour?"],
+      "concepts": ["double-entry ledger", "idempotency key", "saga", "optimistic locking"]
+    },
+    {
+      "id": "hld-file-storage",
+      "title": "File storage and sharing",
+      "track": "hld",
+      "difficulty": "medium",
+      "minutes": 35,
+      "prompt": "Design file upload, storage and sharing with per-file permissions.",
+      "functional": ["Upload large files", "Download with a signed link", "Share with specific people", "List files"],
+      "nonFunctional": ["Resumable uploads", "Storage cost is bounded by deduplication", "No unauthorised download"],
+      "rubric": [
+        { "id": "upload", "label": "Upload path", "anchors": ["Direct-to-storage upload with a short-lived grant", "Chunking/resume strategy and where metadata is committed"] },
+        { "id": "metadata", "label": "Metadata store", "anchors": ["Blob store for bytes, database for metadata", "Why the database must not hold the file body"] },
+        { "id": "authz", "label": "Authorisation", "anchors": ["Signed URL scoped to user and expiry", "Permission check at download time, not only at share time"] },
+        { "id": "dedupe", "label": "Deduplication", "anchors": ["Content hash check before writing", "Reference counting so deletion is safe"] },
+        { "id": "lifecycle", "label": "Lifecycle", "anchors": ["Delete/move semantics with a grace window", "Cost tiering for old files"] }
+      ],
+      "followUps": ["How do you share a folder containing a file uploaded by someone else?", "What stops a leaked signed URL from being reused forever?"],
+      "concepts": ["signed URL", "multipart upload", "content-addressed storage", "reference counting"]
+    },
+    {
+      "id": "lld-parking-lot",
+      "title": "Parking lot",
+      "track": "lld",
+      "difficulty": "easy",
+      "minutes": 25,
+      "prompt": "Design the classes for a multi-floor parking lot with different vehicle sizes and ticket-based billing.",
+      "functional": ["Issue a ticket on entry", "Assign a suitable spot", "Charge on exit", "Show available spots per floor and size"],
+      "nonFunctional": ["Concurrent entry/exit must not double-assign a spot", "Pricing rules can change without editing the core"],
+      "rubric": [
+        { "id": "entities", "label": "Entities and relationships", "anchors": ["Lot, Floor, Spot, Vehicle, Ticket named with responsibilities", "Spot size fits vehicle size with a stated rule"] },
+        { "id": "allocation", "label": "Allocation policy", "anchors": ["Strategy interface/function for choosing a spot", "What happens when the preferred size is full"] },
+        { "id": "concurrency", "label": "Concurrency", "anchors": ["Atomic reservation of a spot", "Why a read-then-write without a lock fails"] },
+        { "id": "billing", "label": "Billing", "anchors": ["Pricing separated from ticket math", "How a lost ticket or overstay is handled"] },
+        { "id": "extension", "label": "Extension", "anchors": ["Adding a new vehicle type touches only the new class/config", "No instanceof ladder in the allocation path"] }
+      ],
+      "followUps": ["Where would you add EV charging spots?", "How do you handle a spot going out of service?"],
+      "concepts": ["strategy pattern", "atomic reservation", "single responsibility", "ticket lifecycle"]
+    },
+    {
+      "id": "lld-splitwise",
+      "title": "Expense splitting",
+      "track": "lld",
+      "difficulty": "medium",
+      "minutes": 30,
+      "prompt": "Design the classes for splitting group expenses and settling debts with the fewest transfers.",
+      "functional": ["Add an expense with payers and participants", "Show who owes whom", "Record a settlement", "Handle unequal splits"],
+      "nonFunctional": ["Balances always sum to zero", "Money math never uses floats", "Settlement suggestions are deterministic"],
+      "rubric": [
+        { "id": "money", "label": "Money representation", "anchors": ["Integer minor units or decimal, never binary float", "Rounding rule for an uneven split"] },
+        { "id": "model", "label": "Ledger model", "anchors": ["Expense with payers and shares, balance derived", "Why storing only a balance loses auditability"] },
+        { "id": "settle", "label": "Settlement algorithm", "anchors": ["Two-pointer greedy over sorted balances", "States that the result is minimal enough, not provably optimal"] },
+        { "id": "invariants", "label": "Invariants", "anchors": ["Sum of balances is zero after every operation", "Where the invariant is asserted/tested"] },
+        { "id": "edges", "label": "Edge cases", "anchors": ["Someone pays for themselves", "Deleted member or currency change"] }
+      ],
+      "followUps": ["How would you support multiple currencies in one group?", "What is the risk of the greedy settle-up?"],
+      "concepts": ["integer money", "derived balance", "invariant assertion", "greedy settlement"]
+    },
+    {
+      "id": "lld-library",
+      "title": "Library lending",
+      "track": "lld",
+      "difficulty": "easy",
+      "minutes": 25,
+      "prompt": "Design the classes for a library where copies are lent, reserved and fined.",
+      "functional": ["Lend a copy", "Return and calculate a fine", "Reserve a title that is out", "Search by title or author"],
+      "nonFunctional": ["One copy cannot be lent twice", "Fine rules are configurable", "History survives a change of member details"],
+      "rubric": [
+        { "id": "bookvscopy", "label": "Book vs copy", "anchors": ["Title metadata separated from physical copies", "Why lending a title instead of a copy breaks"] },
+        { "id": "loan", "label": "Loan lifecycle", "anchors": ["Loan entity with due date and return date", "States the states a copy moves through"] },
+        { "id": "reserve", "label": "Reservations", "anchors": ["FIFO queue per title", "What happens to a reservation when the copy is returned"] },
+        { "id": "fine", "label": "Fines", "anchors": ["Policy object/function, not hard-coded constants", "Rounding and cap rule"] },
+        { "id": "search", "label": "Search", "anchors": ["Index or normalised keys for title/author", "How search stays fast as the catalogue grows"] }
+      ],
+      "followUps": ["How do you handle a lost copy?", "Where does the money for a fine get recorded?"],
+      "concepts": ["entity vs value", "state machine", "FIFO reservation", "policy object"]
+    },
+    {
+      "id": "lld-elevator",
+      "title": "Elevator bank",
+      "track": "lld",
+      "difficulty": "medium",
+      "minutes": 30,
+      "prompt": "Design the control logic for a bank of elevators serving floors with hall and car calls.",
+      "functional": ["Hall call up/down", "Car call to a floor", "Doors and safety", "Multiple elevators coordinated"],
+      "nonFunctional": ["No starvation under continuous load", "A single elevator failure must not stop the bank", "Requests are served in bounded time"],
+      "rubric": [
+        { "id": "state", "label": "State model", "anchors": ["Idle, moving, doors-open states named", "Which transitions are legal"] },
+        { "id": "scheduling", "label": "Scheduling", "anchors": ["LOOK/SCAN style direction-aware servicing", "Why naive nearest-elevator starves far floors"] },
+        { "id": "concurrency", "label": "Concurrency", "anchors": ["One serialised command queue per elevator", "Where a new hall call can arrive mid-move"] },
+        { "id": "failure", "label": "Failure handling", "anchors": ["How a failed car is removed and re-inserted", "Safety overrides all scheduling"] },
+        { "id": "metrics", "label": "Measurement", "anchors": ["Average and worst wait time", "Why worst-case matters more than average here"] }
+      ],
+      "followUps": ["How would you add destination dispatch (type the floor in the lobby)?", "What changes in a 100-floor tower?"],
+      "concepts": ["state machine", "SCAN scheduling", "command queue", "starvation"]
+    },
+    {
+      "id": "lld-cache",
+      "title": "LRU cache with TTL",
+      "track": "lld",
+      "difficulty": "medium",
+      "minutes": 30,
+      "prompt": "Design an in-process cache with LRU eviction and per-entry expiry, safe for concurrent readers.",
+      "functional": ["get and set with a TTL", "Evict the least-recently-used entry", "Delete an entry", "Report hit rate"],
+      "nonFunctional": ["get is O(1)", "Expired entries are never returned", "Reads do not block each other needlessly"],
+      "rubric": [
+        { "id": "structure", "label": "Data structures", "anchors": ["Hash map plus doubly linked list", "Why a single ordered map is not enough for TTL"] },
+        { "id": "expiry", "label": "Expiry", "anchors": ["Lazy expiry on read plus a sweeper, or a min-heap of deadlines", "Why eager scanning is wrong"] },
+        { "id": "concurrency", "label": "Concurrency", "anchors": ["Lock granularity chosen deliberately", "How the LRU order is updated without corrupting the list"] },
+        { "id": "api", "label": "Semantics", "anchors": ["What get returns for expired vs absent", "Whether set resets a TTL"] },
+        { "id": "measure", "label": "Measurement", "anchors": ["Hit rate and eviction count", "How you would size the cache from observed traffic"] }
+      ],
+      "followUps": ["How do you avoid the thundering herd on a miss?", "What changes for a distributed cache?"],
+      "concepts": ["hash map + linked list", "TTL sweeper", "lock granularity", "thundering herd"]
+    },
+    {
+      "id": "lld-vending",
+      "title": "Vending machine",
+      "track": "lld",
+      "difficulty": "easy",
+      "minutes": 20,
+      "prompt": "Design the classes and state machine for a vending machine that accepts coins, dispenses items and returns change.",
+      "functional": ["Accept money", "Select an item", "Dispense and return change", "Refund on cancel"],
+      "nonFunctional": ["Never dispense without full payment", "Change is exact or the sale is refused", "Stock cannot go negative"],
+      "rubric": [
+        { "id": "state", "label": "State machine", "anchors": ["Idle, has-money, dispensing, out-of-stock states", "Which transitions are illegal and why"] },
+        { "id": "money", "label": "Money handling", "anchors": ["Integer cents and a coin inventory", "Change-making algorithm and its failure case"] },
+        { "id": "stock", "label": "Inventory", "anchors": ["Per-slot stock, decremented atomically", "Out-of-stock before money is taken"] },
+        { "id": "failure", "label": "Failure path", "anchors": ["Dispense jam refunds or retries with a clear rule", "Power loss mid-transaction"] },
+        { "id": "extension", "label": "Extension", "anchors": ["Adding cashless payment touches one interface", "No switch statement spread across the code"] }
+      ],
+      "followUps": ["How do you restock and audit cash?", "What would you log to detect a faulty dispenser?"],
+      "concepts": ["state machine", "coin inventory", "atomic stock", "interface seam"]
+    }
+  ]
+}

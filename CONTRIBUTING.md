@@ -76,6 +76,18 @@ request instead of leaving a failing check unmentioned.
 - **Honest empty states.** Never invent sample data for a user who has not entered
   any; say "nothing logged yet" instead.
 
+## Branches and pull requests
+
+- `main` is the protected default branch. Work on a short-lived branch named
+  `type/short-description`, for example `fix/login-validation` or
+  `docs/installation-guide`. Use `feat/`, `fix/`, `docs/`, `refactor/`, `test/`,
+  `perf/` or `chore/`.
+- Open a pull request for every change. Fill in the template: summary, problem,
+  changes, testing, screenshots for visible UI, and breaking changes.
+- Keep one logical change per commit and per pull request. Do not mix unrelated
+  work.
+- Security issues are reported privately; see [SECURITY.md](SECURITY.md).
+
 ## Commit messages
 
 `type(scope): imperative summary` — `feat(planner)`, `fix(analytics)`,

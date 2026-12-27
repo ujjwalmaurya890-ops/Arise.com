@@ -10,7 +10,16 @@ const { adapt } = require(path.join(root, "api/_netlify-adapter.cjs"));
   const vercel = JSON.parse(fs.readFileSync(path.join(root, "vercel.json"), "utf8"));
   assert.equal(vercel.buildCommand, "npm run build");
   assert.equal(vercel.outputDirectory, "dist");
-  for (const name of ["cloud", "ai-ask", "public-config", "sync", "leetcode", "codechef", "gfg"]) {
+  for (const name of [
+    "cloud",
+    "ai-ask",
+    "public-config",
+    "sync",
+    "pod",
+    "leetcode",
+    "codechef",
+    "gfg"
+  ]) {
     assert.ok(fs.existsSync(path.join(root, "api", name + ".js")), "api/" + name + ".js exists");
   }
   // CSP in vercel.json must match the single source of truth.
@@ -61,7 +70,11 @@ const { adapt } = require(path.join(root, "api/_netlify-adapter.cjs"));
   // real assets (a 200 HTML response cached as JavaScript breaks the app).
   const rewrites = vercel.rewrites || [];
   const apiRoutes = rewrites.filter(rule => rule.source.startsWith("/api/"));
-  assert.equal(apiRoutes.length, 7, "every API path is rewritten to its function");
+  assert.equal(apiRoutes.length, 8, "every API path is rewritten to its function");
+  assert.ok(
+    apiRoutes.some(rule => rule.source === "/api/pod" && rule.destination === "/api/pod.js"),
+    "the Study Pod endpoint has its own rewrite"
+  );
   const fallback = rewrites[rewrites.length - 1];
   assert.equal(fallback.destination, "/index.html");
   for (const prefix of ["api", "assets", "src", "styles"]) {

@@ -204,6 +204,23 @@
       "Preparing backup…",
       true
     );
+    // Readable, one-way export for the years outside Arise. It is deliberately
+    // separate from the restore formats above: this file cannot be imported back.
+    button(
+      "Export Markdown vault",
+      async function () {
+        if (!window.AriseMarkdownExport)
+          throw new Error("The Markdown export module is not loaded in this session.");
+        var result = await window.AriseMarkdownExport.download();
+        status.textContent =
+          result.message +
+          (result.warnings && result.warnings.length
+            ? " " + result.warnings.length + " warning(s) are listed in index.md."
+            : "");
+      },
+      "Preparing Markdown…",
+      false
+    );
     var recovery = node("select");
     recovery.setAttribute("aria-label", "Device recovery snapshot");
     recovery.className = "cloud-button";

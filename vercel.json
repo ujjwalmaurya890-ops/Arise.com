@@ -21,6 +21,10 @@
       "destination": "/api/sync.js"
     },
     {
+      "source": "/api/pod",
+      "destination": "/api/pod.js"
+    },
+    {
       "source": "/api/leetcode/:path*",
       "destination": "/api/leetcode.js"
     },

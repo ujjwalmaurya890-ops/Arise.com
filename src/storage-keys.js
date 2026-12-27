@@ -835,6 +835,38 @@
         description: "Career Intelligence dashboard entries, preferences and active tab.",
         schemaVersion: 1,
         sensitive: !1
+      },
+      {
+        key: "arise-recall-deck-v1",
+        owner: "src/recall-deck-widget.js",
+        description:
+          "Recall Deck: theory/SRS cards (prompt, guidance, schedule) and the last 600 grades. Reads weak interview answers, notes and syllabus config; writes only this key.",
+        schemaVersion: 1,
+        sensitive: !1
+      },
+      {
+        key: "arise-speak-drill-v1",
+        owner: "src/speak-drill-widget.js",
+        description:
+          "Speak Drill: settings, the current/last timed answer session and 20 delivery summaries (pace, fillers, pauses). Audio is never stored; transcripts only with opt-in.",
+        schemaVersion: 1,
+        sensitive: !1
+      },
+      {
+        key: "arise-design-drill-v1",
+        owner: "src/design-drill-widget.js",
+        description:
+          "Design Drill: up to 30 timed attempts with rubric scores, notes and missed concepts.",
+        schemaVersion: 1,
+        sensitive: !1
+      },
+      {
+        key: "arise-study-pod-v1",
+        owner: "src/study-pod-widget.js",
+        description:
+          "Study Pod client cache: pod id, locally kept invite code, last server snapshot and last error. The pod itself lives in server-owned Firestore documents.",
+        schemaVersion: 1,
+        sensitive: !1
       }
     ],
     t = {};

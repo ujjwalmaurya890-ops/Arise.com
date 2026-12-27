@@ -160,5 +160,16 @@
 "./assets/sounds/calming.mp3",
 "./assets/sounds/forest.mp3",
 "./assets/sounds/wind.mp3",
-"./assets/sounds/night.mp3"
+"./assets/sounds/night.mp3",
+"./src/srs.js",
+"./src/recall-deck-widget.js",
+"./styles/recall-deck.css",
+"./src/speak-drill-widget.js",
+"./styles/speak-drill.css",
+"./src/design-drill-widget.js",
+"./styles/design-drill.css",
+"./src/study-pod-widget.js",
+"./styles/study-pod.css",
+"./src/markdown-export.js",
+"./assets/design-cases.json"
 ]

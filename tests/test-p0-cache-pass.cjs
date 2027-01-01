@@ -99,6 +99,7 @@ async function runBundler() {
       "<!doctype html><html><head>",
       '<link rel="stylesheet" href="./styles/theme.css" />',
       '<link rel="stylesheet" crossorigin href="./assets/app-styles.css" />',
+      '<link rel="stylesheet" href="./styles/font.css" />',
       '<link rel="stylesheet" href="./styles/features/exam.css" media="print" data-promote-on-load />',
       '<noscript><link rel="stylesheet" href="./styles/features/exam.css" /></noscript>',
       "</head><body></body></html>"
@@ -107,9 +108,10 @@ async function runBundler() {
   fs.writeFileSync(path.join(dir, "styles/theme.css"), "html{--background:#090B10}");
   fs.writeFileSync(path.join(dir, "assets/app-styles.css"), ".a{color:red}");
   fs.writeFileSync(
-    path.join(dir, "styles/features/exam.css"),
-    '@font-face{font-family:X;src:url(../../assets/fonts/x.woff2) format("woff2")}.b{color:blue}'
+    path.join(dir, "styles/font.css"),
+    '@font-face{font-family:X;src:url(../assets/fonts/x.woff2) format("woff2")}'
   );
+  fs.writeFileSync(path.join(dir, "styles/features/exam.css"), ".b{color:blue}");
   fs.writeFileSync(path.join(dir, "assets/fonts/x.woff2"), "stub");
   const result = await consolidateShellCss(dir);
   return { dir, result, html: fs.readFileSync(path.join(dir, "index.html"), "utf8") };
@@ -121,24 +123,28 @@ async function runBundler() {
   await testAsync("bundler collapses the link set to one hashed stylesheet", async () => {
     assert.equal(result.applied, true);
     assert.match(result.bundleHref, /^\.\/assets\/css\/app\.[a-f0-9]{10}\.css$/);
-    assert.equal(result.files, 3, "3 unique sheets (the noscript copy is a duplicate)");
-    // The <noscript> copies existed only because some sheets were loaded with
-    // media="print" and promoted from a listener. The bundle is never deferred,
-    // so the empty wrappers are removed with them.
-    assert.equal(html.match(/rel="stylesheet"/g).length, 1, "exactly one blocking stylesheet");
-    assert.ok(
-      !/<noscript>\s*<\/noscript>/.test(html),
-      "no empty noscript wrappers are left behind"
+    assert.equal(result.files, 3, "3 blocking sheets (the noscript copy is a duplicate)");
+    assert.equal(
+      html.match(/rel="stylesheet"/g).length,
+      3,
+      "one bundle plus the deferred link and its noscript fallback"
     );
+    assert.match(
+      html,
+      /<link rel="stylesheet" href="\.\/styles\/features\/exam\.css" media="print" data-promote-on-load \/>/,
+      "the deliberately deferred sheet must stay non-blocking"
+    );
+    assert.match(html, /<noscript>\s*<link[^>]+exam\.css/);
     assert.ok(html.includes(result.bundleHref), "the bundle link is in the document");
   });
 
-  await testAsync("bundle keeps document order, including promoted/deferred sheets", async () => {
+  await testAsync("bundle keeps blocking document order and excludes deferred sheets", async () => {
     const css = fs.readFileSync(path.join(dir, result.bundleHref), "utf8");
     const a = css.indexOf("--background:#090B10");
     const b = css.indexOf(".a{color:red}");
-    const c = css.indexOf(".b{color:blue}");
-    assert.ok(a >= 0 && b > a && c > b, "order must be theme -> app-styles -> feature sheet");
+    const c = css.indexOf("@font-face");
+    assert.ok(a >= 0 && b > a && c > b, "order must be theme -> app-styles -> font sheet");
+    assert.ok(!css.includes(".b{color:blue}"), "deferred CSS must not become render-blocking");
   });
 
   await testAsync("relative url() targets are rewritten to resolve from /assets/css/", async () => {

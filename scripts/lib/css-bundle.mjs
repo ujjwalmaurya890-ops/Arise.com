@@ -7,9 +7,11 @@
 // Measured on repeat visits with the cache warm this dominated first paint
 // (304-512 ms) compared with a single consolidated sheet (212-236 ms).
 //
-// WHAT: every first-party `<link rel="stylesheet" href="./styles/…|./assets/…">`
-// in the document body/head is replaced by ONE content-hashed file,
-// `assets/css/app.<hash>.css`, whose order is exactly the order the links had.
+// WHAT: blocking first-party `<link rel="stylesheet" href="./styles/…|./assets/…">`
+// links in the document body/head are replaced by ONE content-hashed file,
+// `assets/css/app.<hash>.css`, whose order is exactly the order those links had.
+// Print-media/promoted links and noscript fallbacks are left untouched: they
+// are deliberately non-blocking and must not be pulled into the critical sheet.
 // Order matters: theme.css must precede design-system.css, animation tokens
 // must precede loading-system.css, etc. Nothing is reordered or dropped.
 //
@@ -46,6 +48,20 @@ function isConsolidatable(href) {
   const pathname = href.replace(/^\./, "");
   if (GENERATED_RE.test(pathname)) return false;
   return href.startsWith("./styles/") || href.startsWith("./assets/");
+}
+
+// A print-media/promoted link is intentionally non-blocking. Consolidating it
+// into the blocking app bundle silently removes that optimization and can
+// delay the authenticated shell. Keep these links (and their noscript
+// fallbacks) at their original positions so both cascade order and loading
+// behavior stay intact.
+function isDeferredLink(matched) {
+  return /\bmedia="print"/.test(matched) || /\bdata-promote-on-load\b/.test(matched);
+}
+
+function insideNoscript(html, index) {
+  const before = html.slice(0, index).toLowerCase();
+  return before.lastIndexOf("<noscript>") > before.lastIndexOf("</noscript>");
 }
 
 /** Resolve `url(...)` targets against the sheet's original location. */
@@ -95,6 +111,7 @@ export async function consolidateShellCss(distDir, options = {}) {
   const sheets = []; // { href, css }
   const consolidated = new Set();
   for (const match of links) {
+    if (isDeferredLink(match[0]) || insideNoscript(html, match.index)) continue;
     const href = match[0].match(HREF_RE)?.[1];
     if (!isConsolidatable(href) || consolidated.has(href)) continue;
     consolidated.add(href);
@@ -142,7 +159,8 @@ export async function consolidateShellCss(distDir, options = {}) {
   // NOTE: in a replace() callback the first argument is the matched STRING, so
   // the href has to be re-extracted from it (an earlier version indexed it as
   // if it were a match array and silently matched nothing).
-  html = html.replace(LINK_RE, matched => {
+  html = html.replace(LINK_RE, (matched, offset) => {
+    if (insideNoscript(html, offset)) return matched;
     const href = matched.match(HREF_RE)?.[1];
     if (!consolidated.has(href)) return matched;
     if (replaced) return "";
@@ -150,12 +168,9 @@ export async function consolidateShellCss(distDir, options = {}) {
     const indent = (matched.match(/^[ \t]*/) || [""])[0];
     return `${indent}<link rel="stylesheet" href="${outHref}" />\n`;
   });
-  // A <noscript> fallback for a consolidated sheet would now point at a file
-  // that is still shipped but no longer linked: leave those alone (they are
-  // valid standalone sheets) — only the promoted-link copies above change.
-  // Empty wrappers left behind by that replacement are removed, and the blank
-  // lines it leaves in the head are collapsed.
-  html = html.replace(/[ \t]*<noscript>\s*<\/noscript>\n?/g, "").replace(/\n{3,}/g, "\n\n");
+  // Deferred links and their noscript fallbacks are deliberately retained.
+  // Only collapse blank lines left by removed duplicate blocking links.
+  html = html.replace(/\n{3,}/g, "\n\n");
 
   await writeFile(indexAbs, html);
 

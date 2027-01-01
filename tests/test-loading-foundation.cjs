@@ -176,6 +176,36 @@ function load(w, file) {
     assert.equal(host.hasAttribute("aria-busy"), false);
     d.window.close();
   }
+  // Nested mount-safety/reset wrappers must not make a loading stub look ready.
+  // The queued mount stays pending until the real widget definition arrives.
+  {
+    const d = dom(),
+      w = d.window;
+    w.eval(source("src/boot/mount-stubs.js"));
+    const host = w.document.getElementById("host");
+    w.__mountCompetitiveProgramming(host);
+    const stub = w.__mountCompetitiveProgramming;
+    const reset = function () {
+      return stub.apply(this, arguments);
+    };
+    reset.__ariseOriginal = stub;
+    reset.__ariseResetWrapped = true;
+    const safe = function () {
+      return reset.apply(this, arguments);
+    };
+    safe.__ariseOriginal = reset;
+    safe.__ariseWrapped = true;
+    w.__mountCompetitiveProgramming = safe;
+    w.__ariseFlushReadyMounts();
+    assert.equal(w.__ariseMountQueue.length, 1, "nested wrappers must not drop a pending mount");
+    w.__mountCompetitiveProgramming = el => {
+      el.textContent = "Recovered";
+    };
+    w.__ariseFlushReadyMounts();
+    assert.equal(host.textContent, "Recovered");
+    assert.equal(w.__ariseMountQueue.length, 0);
+    d.window.close();
+  }
   // Each shaped variant exposes one status and hides its decorative geometry.
   {
     const d = dom(),

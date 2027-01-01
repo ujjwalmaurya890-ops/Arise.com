@@ -26,8 +26,9 @@
    -----------------------------------
      storageKey
      cards() / due({ now, limit }) / dueCount({ now })
-     addCard(input) / addCorePrompts() / addSyllabusCards({ scope })
-     importWeakAnswers() / grade(cardId, grade, { now })
+     addCard(input, { now }) / addCorePrompts({ now })
+     addSyllabusCards({ scope, now }) / importWeakAnswers({ now })
+     grade(cardId, grade, { now })
      suspend(cardId) / remove(cardId)
      stats({ now }) / settings() / saveSettings(patch)
      mount() / unmount() / refresh() / open()
@@ -439,17 +440,22 @@
     return { ok: true, card: candidate, count: store.cards.length };
   }
 
-  function addCorePrompts() {
+  function addCorePrompts(options) {
+    var opts = options || {};
+    var now = opts.now == null ? new Date() : opts.now;
     var store = load();
     var added = 0;
     CORE_PROMPTS.forEach(function (entry) {
-      var candidate = buildCard({
-        prompt: entry.prompt,
-        guidance: entry.guidance,
-        topic: entry.topic,
-        source: "core",
-        sourceRef: "core:" + promptSignature(entry.prompt).slice(0, 60)
-      });
+      var candidate = buildCard(
+        {
+          prompt: entry.prompt,
+          guidance: entry.guidance,
+          topic: entry.topic,
+          source: "core",
+          sourceRef: "core:" + promptSignature(entry.prompt).slice(0, 60)
+        },
+        now
+      );
       if (candidate && !findDuplicate(store, candidate)) {
         store.cards.push(candidate);
         added += 1;
@@ -476,6 +482,7 @@
 
   function addSyllabusCards(options) {
     var opts = options || {};
+    var now = opts.now == null ? new Date() : opts.now;
     var scope = opts.scope === "all" ? "all" : "critical";
     var subjects = syllabusSubjects();
     if (!subjects.length) return { added: 0, subjects: 0, reason: "no-syllabus" };
@@ -488,23 +495,26 @@
     var added = 0;
     selected.forEach(function (subject) {
       subject.units.forEach(function (unit) {
-        var candidate = buildCard({
-          prompt:
-            "Explain " +
-            unit.name +
-            " (" +
-            subject.name +
-            "). Give the definition, one worked example and one exam trap.",
-          guidance:
-            "Unit weightage: " +
-            (Number(unit.weightagePct) || 0) +
-            "%. Say the definition in one sentence, then the example, then the mistake you would avoid.",
-          topic: subject.name.slice(0, MAX_TOPIC),
-          source: "syllabus",
-          subjectId: subject.id,
-          unitId: unit.id,
-          sourceRef: "syllabus:" + subject.id + ":" + unit.id
-        });
+        var candidate = buildCard(
+          {
+            prompt:
+              "Explain " +
+              unit.name +
+              " (" +
+              subject.name +
+              "). Give the definition, one worked example and one exam trap.",
+            guidance:
+              "Unit weightage: " +
+              (Number(unit.weightagePct) || 0) +
+              "%. Say the definition in one sentence, then the example, then the mistake you would avoid.",
+            topic: subject.name.slice(0, MAX_TOPIC),
+            source: "syllabus",
+            subjectId: subject.id,
+            unitId: unit.id,
+            sourceRef: "syllabus:" + subject.id + ":" + unit.id
+          },
+          now
+        );
         if (candidate && !findDuplicate(store, candidate)) {
           store.cards.push(candidate);
           added += 1;
@@ -524,17 +534,22 @@
     });
   }
 
-  function importWeakAnswers() {
+  function importWeakAnswers(options) {
+    var opts = options || {};
+    var now = opts.now == null ? new Date() : opts.now;
     var store = load();
     var added = 0;
     weakAnswers().forEach(function (entry) {
-      var candidate = buildCard({
-        prompt: "Answer again, out loud: " + entry.prompt,
-        guidance: entry.guidance || "Rebuild the answer from the rubric points you missed.",
-        topic: entry.topic || entry.type || "Interview",
-        source: "mock",
-        sourceRef: "mock:" + (entry.id || promptSignature(entry.prompt).slice(0, 50))
-      });
+      var candidate = buildCard(
+        {
+          prompt: "Answer again, out loud: " + entry.prompt,
+          guidance: entry.guidance || "Rebuild the answer from the rubric points you missed.",
+          topic: entry.topic || entry.type || "Interview",
+          source: "mock",
+          sourceRef: "mock:" + (entry.id || promptSignature(entry.prompt).slice(0, 50))
+        },
+        now
+      );
       if (candidate && !findDuplicate(store, candidate)) {
         store.cards.push(candidate);
         added += 1;

@@ -154,7 +154,7 @@ const nodeTest = require("node:test");
 nodeTest("proxies refuse a foreign browser origin before calling upstream", async t => {
   process.env.ARISE_PROXY_ORIGINS = "https://arise.example.com";
   const calls = stubFetch(t, { ok: true });
-  for (const name of ["leetcode", "codechef", "gfg"]) {
+  for (const name of ["leetcode", "codechef", "gfg", "public-api"]) {
     const { handler } = require(path.join(root, "netlify/functions/" + name + ".js"));
     const event = {
       httpMethod: "GET",
@@ -226,7 +226,7 @@ nodeTest("the 429 path is well formed and says when to retry", async t => {
 /* --------------------------------------------------------- source guards */
 
 test("no proxy still sends a wildcard Access-Control-Allow-Origin", () => {
-  for (const name of ["leetcode.js", "codechef.js", "gfg.js"]) {
+  for (const name of ["leetcode.js", "codechef.js", "gfg.js", "public-api.js"]) {
     const source = fs.readFileSync(path.join(root, "netlify/functions/" + name), "utf8");
     assert.doesNotMatch(
       source,
@@ -238,7 +238,7 @@ test("no proxy still sends a wildcard Access-Control-Allow-Origin", () => {
 });
 
 test("the cache each proxy uses is the bounded one", () => {
-  for (const name of ["leetcode.js", "codechef.js", "gfg.js"]) {
+  for (const name of ["leetcode.js", "codechef.js", "gfg.js", "public-api.js"]) {
     const source = fs.readFileSync(path.join(root, "netlify/functions/" + name), "utf8");
     assert.doesNotMatch(
       source,

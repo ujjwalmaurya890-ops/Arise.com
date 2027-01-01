@@ -37,6 +37,10 @@
       "destination": "/api/gfg.js"
     },
     {
+      "source": "/api/public-api/:path*",
+      "destination": "/api/public-api.js"
+    },
+    {
       "source": "/((?!api|assets|src|styles|service-worker|manifest).*)",
       "destination": "/index.html"
     }

@@ -21,6 +21,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const {
   root,
+  origin,
   launchBrowser,
   authenticatedContext,
   openDashboard
@@ -274,10 +275,21 @@ async function snapshot(page) {
       page.on("pageerror", error => report.errors.push(width + "px: " + error.message));
       page.on("console", message => {
         if (message.type() !== "error") return;
-        const text = message.text();
-        if (text.includes("net::ERR_NAME_NOT_RESOLVED") || text.includes("Failed to load resource"))
-          return;
-        report.errors.push(width + "px console: " + text);
+        const location = message.location();
+        report.errors.push(
+          width + "px console: " + message.text() + (location.url ? " [" + location.url + "]" : "")
+        );
+      });
+      page.on("response", response => {
+        if (response.status() >= 400 && response.url().startsWith(origin)) {
+          report.errors.push(width + "px HTTP " + response.status() + ": " + response.url());
+        }
+      });
+      page.on("requestfailed", request => {
+        const failure = request.failure()?.errorText || "request failed";
+        if (request.url().startsWith(origin) && !failure.includes("ERR_ABORTED")) {
+          report.errors.push(width + "px request failed: " + request.url() + " (" + failure + ")");
+        }
       });
       await page.addInitScript(recorderSource, { v2: V2_PLACEHOLDER, legacy: LEGACY_PLACEHOLDER });
       await openDashboard(page);

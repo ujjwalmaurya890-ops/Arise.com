@@ -167,6 +167,9 @@ html[data-theme-mode="light"] {
 
 html[data-theme-mode="dark"] {
   color-scheme: dark;
+  /* Keep the additional chart series readable on dark chart backgrounds. */
+  --chart-6: #14B8A6;
+  --chart-8: #EC4899;
   --surface-card-elevated: color-mix(in srgb, var(--surface) 74%, var(--surface-active));
   --surface-selected: color-mix(in srgb, var(--primary) 13%, var(--surface));
   --elevation-1: 0 1px 2px color-mix(in srgb, #000 22%, transparent);

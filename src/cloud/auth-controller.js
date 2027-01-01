@@ -105,6 +105,23 @@ export function createController(
     });
   };
   const publish = () => window.dispatchEvent(new Event("arise:auth-state"));
+  const updateAccountSummaryLabel = () => {
+    const summary = document.querySelector("#cloud-account summary");
+    if (!summary) return;
+    const avatar = element("cloud-avatar");
+    const visibleLabel = [
+      avatar && !avatar.hidden ? avatar.textContent.trim() : "",
+      element("cloud-sync-label").textContent.trim()
+    ]
+      .filter(Boolean)
+      .join(" ");
+    // Label-in-name: include the visible initial and sync status. The literal
+    // whitespace between these spans keeps the visible-text sequence intact.
+    summary.setAttribute(
+      "aria-label",
+      (visibleLabel ? visibleLabel + ". " : "") + "Open account and synchronization details"
+    );
+  };
   const status = info => {
     // Shared global indicator: determinate for attachment uploads, indeterminate
     // for queued writes, terminated on saved/failed/conflict/offline.
@@ -116,6 +133,7 @@ export function createController(
     const account = element("cloud-account");
     account.dataset.status = info.status;
     element("cloud-sync-label").textContent = labels[info.status] || info.status;
+    updateAccountSummaryLabel();
     element("cloud-sync-detail").textContent =
       info.message ||
       (info.status === "saved"
@@ -487,6 +505,7 @@ export function createController(
       const accountLabel = sync.profile.name || sync.profile.email || "Arise member";
       avatar.textContent = accountLabel.trim().charAt(0).toUpperCase() || "A";
       avatar.hidden = false;
+      updateAccountSummaryLabel();
       gate("Workspace ready", "Your saved progress is restored.", true);
       document.documentElement.dataset.cloudAuth = "ready";
       element("root").inert = false;

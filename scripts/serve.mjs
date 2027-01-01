@@ -22,7 +22,9 @@ const functions = new Set([
   "ai-ask",
   "leetcode",
   "codechef",
-  "gfg"
+  "gfg",
+  "pod",
+  "public-api"
 ]);
 const port = Number(process.argv[2] || process.env.PORT || 8123);
 

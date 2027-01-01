@@ -50,6 +50,11 @@
   to = "/.netlify/functions/gfg/:splat"
   status = 200
 
+[[redirects]]
+  from = "/api/public-api/*"
+  to = "/.netlify/functions/public-api/:splat"
+  status = 200
+
 # Missing assets must be real 404s, not successful HTML cached as JavaScript.
 # Existing files still win (these rules are not forced).
 [[redirects]]

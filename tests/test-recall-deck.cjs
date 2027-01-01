@@ -172,14 +172,21 @@ function boot(storage, body) {
   const deck = w.AriseRecallDeck;
   ok(!!deck && deck.storageKey === "arise-recall-deck-v1", "deck exposes its single storage key");
 
-  const seeds = deck.addCorePrompts();
+  const seeds = deck.addCorePrompts({ now: NOW });
   ok(seeds === deck.CORE_PROMPTS.length, "all core prompts are added on the first import");
-  ok(deck.addCorePrompts() === 0, "importing core prompts twice adds nothing");
+  ok(deck.addCorePrompts({ now: NOW }) === 0, "importing core prompts twice adds nothing");
   ok(deck.cards().length === seeds, "card count is unchanged by the duplicate import");
+  ok(
+    deck
+      .cards()
+      .filter(card => card.source === "core")
+      .every(card => card.due === "2026-12-27" && card.createdAt === NOW.toISOString()),
+    "bulk imports use the same injected clock for due dates and creation timestamps"
+  );
 
-  const weakAdded = deck.importWeakAnswers();
+  const weakAdded = deck.importWeakAnswers({ now: NOW });
   ok(weakAdded === 2, "both weak answers become prompts");
-  ok(deck.importWeakAnswers() === 0, "weak answers are not duplicated");
+  ok(deck.importWeakAnswers({ now: NOW }) === 0, "weak answers are not duplicated");
   const mockRaw = w.localStorage.getItem("arise-mock-interview-v1");
   ok(
     JSON.parse(mockRaw).weak.length === 2,
@@ -222,7 +229,7 @@ function boot(storage, body) {
 {
   const w = boot({});
   const deck = w.AriseRecallDeck;
-  deck.addCorePrompts();
+  deck.addCorePrompts({ now: NOW });
   const before = deck.cards()[0];
   const dueBefore = deck.dueCount({ now: NOW });
   ok(dueBefore > 0, "new cards count as due");
@@ -287,17 +294,17 @@ function boot(storage, body) {
   w.AriseCSEPlacementCriticalConfig = { SUBJECTS: [], SUBJECT_IDS: { "s3-5": true } };
   const deck = w.AriseRecallDeck;
 
-  const critical = deck.addSyllabusCards({ scope: "critical" });
+  const critical = deck.addSyllabusCards({ scope: "critical", now: NOW });
   ok(
     critical.added === 2 && critical.subjects === 1,
     "critical scope only imports interview-critical subjects"
   );
   ok(
-    deck.addSyllabusCards({ scope: "critical" }).added === 0,
+    deck.addSyllabusCards({ scope: "critical", now: NOW }).added === 0,
     "syllabus import is idempotent per unit"
   );
 
-  const all = deck.addSyllabusCards({ scope: "all" });
+  const all = deck.addSyllabusCards({ scope: "all", now: NOW });
   ok(all.added === 1 && all.subjects === 2, "all scope adds the remaining subject once");
   const cards = deck.cards();
   const osCard = cards.filter(card => card.unitId === "s3-5-u1")[0];
@@ -322,7 +329,7 @@ function boot(storage, body) {
   });
   const deck = w.AriseRecallDeck;
   ok(deck.cards().length === 0, "a corrupt store reads as empty instead of throwing");
-  ok(deck.addCorePrompts() > 0, "the deck recovers by writing a valid store");
+  ok(deck.addCorePrompts({ now: NOW }) > 0, "the deck recovers by writing a valid store");
 
   const w2 = boot({
     "arise-recall-deck-v1": JSON.stringify({

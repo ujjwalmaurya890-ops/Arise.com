@@ -152,6 +152,10 @@ ok(
 
 /* ------------------------------------------------------------ 7. server side */
 ok(exists("api/pod.js") && exists("netlify/functions/pod.js"), "both serverless adapters exist");
+ok(
+  /"pod"/.test(read("scripts/serve.mjs")),
+  "the production-like local server exposes the same Pod API route"
+);
 ok(exists("server/pod.cjs"), "the shared pod rules module exists");
 const podServer = read("server/pod.cjs");
 ok(

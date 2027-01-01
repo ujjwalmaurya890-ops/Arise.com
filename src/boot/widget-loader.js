@@ -13,15 +13,15 @@
 // before the app was interactive. The loader now:
 //   stage 1  executes the manifest `core` chunks (shared runtime + default
 //            Dashboard widgets) first, in order;
-//   stage 2  executes the remaining chunks one at a time during browser idle
-//            time, in manifest order, so they never sit on the critical path;
-//   demand   any chunk whose widget the shell asks for jumps the queue
-//            (window.__ariseLoadForMount) together with the earlier chunks that
-//            have not executed yet, so the manifest order every widget relies on
-//            is preserved while opening a route never waits for unrelated work.
+//   stage 2  leaves unopened route chunks untouched; the service worker's
+//            extended cache can populate them without executing them here;
+//   demand   any chunk whose widget the shell asks for is loaded in manifest
+//            order (window.__ariseLoadForMount), together with earlier chunks
+//            that have not executed yet, so opening a route never waits for
+//            unrelated route work.
 // Execution order, failure handling, retry hooks and the source-file fallback
 // are unchanged; __ariseExpedite() still loads everything immediately for the
-// capture/verification scripts.
+// capture/verification scripts and explicit offline-cache preparation.
 (function () {
   "use strict";
   var CSS_FILES = [
@@ -68,8 +68,15 @@
   var expedite = false;
   var startFn = null;
   window.__ariseExpedite = function () {
-    if (window.__ariseWidgetsSettled) return;
+    // A normal dashboard can settle after its core/requested chunks. An
+    // explicit expedite must still be able to pull the complete manifest.
+    if (expedite && window.__ariseWidgetsSettled) return;
     expedite = true;
+    requireAllChunks = true;
+    if (settled && !allChunksAttempted()) {
+      settled = false;
+      window.__ariseWidgetsSettled = false;
+    }
     if (!bootReady) return;
     if (!window.__ariseLazyWidgetsStarted) {
       if (startFn) startFn();
@@ -215,6 +222,10 @@
   /* Route-scoped chunk scheduler                                           */
   /* ---------------------------------------------------------------------- */
   var chunkState = Object.create(null); // url -> "done" | "failed"
+  // Settled means every chunk requested by the core or an opened route has
+  // been attempted, not that every unrelated route has been downloaded.
+  var requestedChunks = Object.create(null);
+  var requireAllChunks = false;
   var pendingChunks = []; // urls waiting to be injected, manifest/priority order
   var inFlight = null;
   var pumping = false;
@@ -285,6 +296,13 @@
     var list = [];
     for (var i = 0; i <= end; i++) {
       var item = CHUNKS[i];
+      if (!requestedChunks[item]) {
+        requestedChunks[item] = true;
+        if (settled && !chunkState[item]) {
+          settled = false;
+          window.__ariseWidgetsSettled = false;
+        }
+      }
       if (chunkState[item]) continue;
       var at = pendingChunks.indexOf(item);
       if (at !== -1) {
@@ -305,6 +323,11 @@
   }
 
   function expediteAll() {
+    requireAllChunks = true;
+    if (!CHUNKS.length) {
+      maybeSettle();
+      return;
+    }
     enqueueThrough(CHUNKS[CHUNKS.length - 1], true);
     urgentUntil = 0;
     pumpChunks();
@@ -315,12 +338,27 @@
     return true;
   }
 
+  function requestedChunksAttempted() {
+    for (var url in requestedChunks) if (!chunkState[url]) return false;
+    return true;
+  }
+
   function maybeSettle() {
     if (settled || pumping || pendingChunks.length) return;
-    if (!allChunksAttempted()) return;
+    var allAttempted = allChunksAttempted();
+    if (requireAllChunks ? !allAttempted : !requestedChunksAttempted()) return;
     settled = true;
     window.__ariseWidgetsSettled = true;
-    window.__ariseAllWidgetsSettledAt = Math.round(performance.now());
+    window.__ariseRequestedWidgetsSettledAt = Math.round(performance.now());
+    if (allAttempted) {
+      window.__ariseAllWidgetsSettledAt = window.__ariseRequestedWidgetsSettledAt;
+      if (!window.__ariseAllWidgetsSettled) {
+        window.__ariseAllWidgetsSettled = true;
+        try {
+          window.dispatchEvent(new Event("arise:all-widgets-settled"));
+        } catch (e) {}
+      }
+    }
     try {
       if (typeof window.__ariseFlushMounts === "function") window.__ariseFlushMounts();
     } catch (e) {}
@@ -328,6 +366,9 @@
     try {
       window.dispatchEvent(new Event("arise:widgets-settled"));
     } catch (e) {}
+    // Keep the existing PWA recovery path: the worker may populate its extended
+    // cache in the background, but unopened route scripts are not executed by
+    // this page unless a route or explicit expedite requests them.
     setTimeout(function () {
       try {
         var c = navigator.serviceWorker && navigator.serviceWorker.controller;
@@ -458,49 +499,16 @@
     chunkSettled(url, false);
   }
 
-  // Remaining chunks: their network fetch starts now at low priority (so a
-  // route opened later finds them in the HTTP cache), but their execution —
-  // the part that blocks the main thread — is spread one chunk at a time in
-  // manifest order, with a gap that backs off further right after a real
-  // interaction. On-demand requests preempt the queue, so a route the user
-  // actually opens is never stuck behind background work. Data-saver / 2G
-  // connections skip the speculative fetch and only download what is opened.
-  function connectionIsMetered() {
-    try {
-      var c = navigator.connection || {};
-      if (c.saveData === true) return true;
-      return c.effectiveType === "slow-2g" || c.effectiveType === "2g";
-    } catch (e) {
-      return false;
-    }
-  }
-
+  // Flush only mounts requested before the loader started. There is no
+  // speculative execution (or preload) of the remaining route chunks here;
+  // the service worker owns any optional extended-cache population.
   function startPrefetch() {
     if (prefetchStarted || expedite || !CHUNKS.length) return;
     prefetchStarted = true;
-    var begun = false;
-    function begin() {
-      if (begun || expedite) return;
-      begun = true;
-      var rest = [];
-      for (var i = 0; i < CHUNKS.length; i++) if (!chunkState[CHUNKS[i]]) rest.push(CHUNKS[i]);
-      if (connectionIsMetered()) {
-        // Data-saver / 2G: only fetch what the user actually opens.
-        earlyDemand.splice(0, earlyDemand.length).forEach(function (url) {
-          enqueueThrough(url, false);
-        });
-      } else {
-        prewarm(rest);
-        enqueueThrough(CHUNKS[CHUNKS.length - 1], false);
-      }
-      pumpChunks();
-    }
-    // Start as soon as the startup chunks are in: the startup screen is
-    // already rendered and mounted, so the remaining bytes only have to avoid
-    // the main thread (execution stays paced below), not wait for the window
-    // load event — that event can trail by seconds on a slow connection and
-    // used to leave later routes with nothing cached.
-    setTimeout(begin, 300);
+    earlyDemand.splice(0, earlyDemand.length).forEach(function (url) {
+      enqueueThrough(url, true);
+    });
+    pumpChunks();
   }
 
   // Called by the mount stubs: load just the chunk that owns this widget (plus

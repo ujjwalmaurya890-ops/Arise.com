@@ -88,7 +88,9 @@
     pause: '<path d="M8 5v14M16 5v14"/>',
     dot: '<circle cx="12" cy="12" r="7" fill="currentColor" stroke="none"/>',
     insights:
-      '<path d="M12 3v2M5.6 5.6 7 7M3 12h2m14 0h2m-4-5 1.4-1.4"/><path d="M8 14a5 5 0 1 1 8 0c-.8.6-1 1.2-1 2H9c0-.8-.2-1.4-1-2Z"/><path d="M9 19h6m-5 2h4"/>'
+      '<path d="M12 3v2M5.6 5.6 7 7M3 12h2m14 0h2m-4-5 1.4-1.4"/><path d="M8 14a5 5 0 1 1 8 0c-.8.6-1 1.2-1 2H9c0-.8-.2-1.4-1-2Z"/><path d="M9 19h6m-5 2h4"/>',
+    grid: '<rect x="4" y="4" width="7" height="7" rx="1.2"/><rect x="13" y="4" width="7" height="7" rx="1.2"/><rect x="4" y="13" width="7" height="7" rx="1.2"/><rect x="13" y="13" width="7" height="7" rx="1.2"/>',
+    rows: '<rect x="3.5" y="4.5" width="17" height="6" rx="1.4"/><rect x="3.5" y="13.5" width="17" height="6" rx="1.4"/>'
   };
   window.AriseIcons = Object.freeze({
     // Markup is entirely from the fixed map; names are never interpolated.

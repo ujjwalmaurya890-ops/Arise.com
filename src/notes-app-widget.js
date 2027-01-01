@@ -17,43 +17,43 @@
           kw: /\b(function|return|const|let|var|if|else|for|while|switch|case|break|continue|new|class|extends|import|export|default|from|async|await|try|catch|finally|throw|typeof|instanceof|this|super|null|undefined|true|false|of|in|yield|static|get|set)\b/g,
           str: /(`(?:\\.|[^`\\])*`|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')/g,
           com: /(\/\/[^\n]*|\/\*[\s\S]*?\*\/)/g,
-          num: /\b(\d+(?:\.\d+)?)\b/g,
+          num: /\b(\d+(?:\.\d+)?)\b(?!\u0002)/g,
           fn: /\b([a-zA-Z_$][\w$]*)(?=\s*\()/g
         },
         py: {
           kw: /\b(def|return|import|from|as|if|elif|else|for|while|break|continue|class|try|except|finally|raise|with|lambda|None|True|False|and|or|not|in|is|yield|pass|global|nonlocal|async|await)\b/g,
           str: /("""[\s\S]*?"""|'''[\s\S]*?'''|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')/g,
           com: /(#[^\n]*)/g,
-          num: /\b(\d+(?:\.\d+)?)\b/g,
+          num: /\b(\d+(?:\.\d+)?)\b(?!\u0002)/g,
           fn: /\b([a-zA-Z_][\w]*)(?=\s*\()/g
         },
         html: {
           kw: /(&lt;\/?[a-zA-Z][\w-]*|\/?&gt;)/g,
           str: /("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')/g,
           com: /(&lt;!--[\s\S]*?--&gt;)/g,
-          num: /\b(\d+)\b/g,
-          fn: /()/g
+          num: /\b(\d+)\b(?!\u0002)/g,
+          fn: /(?!)/g
         },
         css: {
           kw: /([.#]?[a-zA-Z-]+)(?=\s*\{|\s*:)/g,
           str: /("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')/g,
           com: /(\/\*[\s\S]*?\*\/)/g,
-          num: /\b(\d+(?:\.\d+)?(?:px|em|rem|%|vh|vw)?)\b/g,
-          fn: /()/g
+          num: /\b(\d+(?:\.\d+)?(?:px|em|rem|%|vh|vw)?)\b(?!\u0002)/g,
+          fn: /(?!)/g
         },
         json: {
           kw: /\b(true|false|null)\b/g,
           str: /("(?:\\.|[^"\\])*")/g,
-          com: /()/g,
-          num: /\b(-?\d+(?:\.\d+)?)\b/g,
-          fn: /()/g
+          com: /(?!)/g,
+          num: /\b(-?\d+(?:\.\d+)?)\b(?!\u0002)/g,
+          fn: /(?!)/g
         },
         bash: {
           kw: /\b(cd|ls|mkdir|rm|cp|mv|echo|export|sudo|npm|git|node|python|pip|cat|grep|chmod|curl)\b/g,
           str: /("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')/g,
           com: /(#[^\n]*)/g,
-          num: /\b(\d+)\b/g,
-          fn: /()/g
+          num: /\b(\d+)\b(?!\u0002)/g,
+          fn: /(?!)/g
         }
       };
     ((h.javascript = h.js),
@@ -246,6 +246,10 @@ function greet(name) {
       .replace(/"/g, "&quot;");
   }
   function ke(e, t) {
+    // Held-token placeholders are "\u0001<index>\u0002"; every later pass must
+    // leave them intact. The number passes therefore carry (?!\u0002) — without
+    // it, \b\d+\b matches the placeholder's own index digits, the final restore
+    // fails, and held code leaks away while stray digits render in the preview.
     var a = p(e),
       n = h[(t || "").toLowerCase()];
     if (!n) return a;

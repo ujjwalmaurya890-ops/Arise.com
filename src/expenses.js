@@ -2130,7 +2130,7 @@
               " until your next expected income (" +
               u(j(t.nextIncome.dateStr)) +
               ")."
-            : "Estimate \\u2014 no next expected income set, so this uses your recent burn rate (~" +
+            : "Estimate — no next expected income set, so this uses your recent burn rate (~" +
               Math.max(1, Math.floor(t.daysForDaily)) +
               " day" +
               (Math.max(1, Math.floor(t.daysForDaily)) === 1 ? "" : "s") +
@@ -2147,23 +2147,23 @@
         "</p></div>";
     } else
       n =
-        '<div class="exwsts-daily-wrap"><div class="exwsts-daily-label">Daily Safe-to-Spend</div><div class="exwsts-daily-value exwsts-daily-unknown">\\u2013</div><p class="exw-note">Not enough recent spending history yet, and no next expected income is set \\u2014 log a few expenses or set a Next Expected Inflow (under Runway below) to see a daily figure.</p></div>';
+        '<div class="exwsts-daily-wrap"><div class="exwsts-daily-label">Daily Safe-to-Spend</div><div class="exwsts-daily-value exwsts-daily-unknown">–</div><p class="exw-note">Not enough recent spending history yet, and no next expected income is set — log a few expenses or set a Next Expected Inflow (under Runway below) to see a daily figure.</p></div>';
     var o = "";
     a
       ? (o =
           '<p class="exw-forecast-delta exw-forecast-over">Your balance is already negative (' +
           c(t.balance) +
-          ") \\u2014 there\\u2019s no flexible money right now; focus on closing the gap before new spending.</p>")
+          ") — there’s no flexible money right now; focus on closing the gap before new spending.</p>")
       : r &&
         (o =
           '<p class="exw-forecast-delta exw-forecast-over">Reserved + committed money (' +
           c(t.reserved + t.upcoming + t.emergencyBuffer) +
           ") is more than your balance by " +
           c(Math.abs(t.flexible)) +
-          " \\u2014 nothing is safely flexible right now.</p>");
+          " — nothing is safely flexible right now.</p>");
     var d = t.commitmentWindow + " day" + (t.commitmentWindow === 1 ? "" : "s");
     return (
-      '<div class="exwsts-wrap"><div class="exw-block-title">\\uD83D\\uDEE1\\uFE0F Safe-to-Spend</div>' +
+      '<div class="exwsts-wrap"><div class="exw-block-title">🛡️ Safe-to-Spend</div>' +
       n +
       o +
       '<div class="exw-summary exwsts-breakdown"><div class="exw-stat-chip' +
@@ -3558,7 +3558,7 @@
   function Ho(e) {
     var t = Vi(e);
     if (t.base.months < 1 || !t.catRows.length)
-      return '<div class="exwpm-section"><div class="exw-block-title">\\uD83E\\uDDEA What-If Simulator</div><div class="exw-chart-empty">Needs at least one full month of expense history to simulate against - keep logging transactions and this unlocks.</div></div>';
+      return '<div class="exwpm-section"><div class="exw-block-title">🧪 What-If Simulator</div><div class="exw-chart-empty">Needs at least one full month of expense history to simulate against - keep logging transactions and this unlocks.</div></div>';
     var a =
         t.scenario.category &&
         t.catRows.some(function (o) {
@@ -3585,7 +3585,7 @@
       i = n > 0 ? "exw-forecast-under" : n < 0 ? "exw-forecast-over" : "",
       s = t.projectedNet >= 0 ? "exwi-rate-pos" : "exwi-rate-neg";
     return (
-      '<div class="exwpm-section"><div class="exw-block-title">\\uD83E\\uDDEA What-If Simulator <span class="exw-budget-period">(based on last ' +
+      '<div class="exwpm-section"><div class="exw-block-title">🧪 What-If Simulator <span class="exw-budget-period">(based on last ' +
       t.base.months +
       " complete month" +
       (t.base.months === 1 ? "" : "s") +
@@ -3642,7 +3642,7 @@
       i;
     if (!e.length)
       i =
-        '<div class="exw-chart-empty">No snapshots saved yet - tap \\u201CSave Today\\u2019s Snapshot\\u201D below to start tracking net worth over time (current: ' +
+        '<div class="exw-chart-empty">No snapshots saved yet - tap “Save Today’s Snapshot” below to start tracking net worth over time (current: ' +
         c(a) +
         ").</div>";
     else {
@@ -3690,21 +3690,21 @@
       i = '<div class="exwi-rate-row">' + o + "</div>" + d;
     }
     return (
-      '<div class="exwpm-section"><div class="exw-block-title">\\uD83D\\uDCC8 Net Worth Trend <span class="exw-budget-period">(' +
+      '<div class="exwpm-section"><div class="exw-block-title">📈 Net Worth Trend <span class="exw-budget-period">(' +
       e.length +
       " snapshot" +
       (e.length === 1 ? "" : "s") +
       ")</span></div>" +
       i +
       '<button type="button" class="exw-add-btn" style="align-self:flex-start" data-action="save-nw-snapshot">' +
-      (n ? "Update Today\\u2019s Snapshot" : "Save Today\\u2019s Snapshot") +
-      '</button><p class="exw-note">Manual, one tap per day - update your \\u201CNet Worth Snapshot\\u201D assets/liabilities in the Insights tab first, then snapshot it here to build a trend line. Keeps the last 24 snapshots.</p></div>'
+      (n ? "Update Today’s Snapshot" : "Save Today’s Snapshot") +
+      '</button><p class="exw-note">Manual, one tap per day - update your “Net Worth Snapshot” assets/liabilities in the Insights tab first, then snapshot it here to build a trend line. Keeps the last 24 snapshots.</p></div>'
     );
   }
   function Xo(e) {
     var t = je();
     if (!t.length)
-      return '<div class="exwpm-section"><div class="exw-block-title">\\uD83C\\uDFAF Goal Projections</div><div class="exw-chart-empty">No savings goals yet - add one in the Budgets &amp; Goals tab and a reach-by projection will show up here.</div></div>';
+      return '<div class="exwpm-section"><div class="exw-block-title">🎯 Goal Projections</div><div class="exw-chart-empty">No savings goals yet - add one in the Budgets &amp; Goals tab and a reach-by projection will show up here.</div></div>';
     var a = Vi(e),
       r = t
         .map(function (n) {
@@ -3716,7 +3716,7 @@
               return (
                 '<span class="exwg-pace exwg-pace-bad">Not projected (' +
                 u(l) +
-                " isn\\u2019t saving)</span>"
+                " isn’t saving)</span>"
               );
             var p = s / d;
             return (
@@ -3730,7 +3730,7 @@
             c(i.amount) +
             " / " +
             c(i.target) +
-            " \\u00B7 " +
+            " · " +
             c(s) +
             ' remaining</span><div class="exwpm-goal-proj">' +
             o(a.base.avgNet, "At current pace") +
@@ -3740,14 +3740,14 @@
         })
         .join("");
     return (
-      '<div class="exwpm-section"><div class="exw-block-title">\\uD83C\\uDFAF Goal Projections</div><div class="exwg-goals">' +
+      '<div class="exwpm-section"><div class="exw-block-title">🎯 Goal Projections</div><div class="exwg-goals">' +
       r +
-      '</div><p class="exw-note">\\u201CWith scenario\\u201D reflects the What-If Simulator settings above - change them and this updates too.</p></div>'
+      '</div><p class="exw-note">“With scenario” reflects the What-If Simulator settings above - change them and this updates too.</p></div>'
     );
   }
   function Ko(e) {
     return (
-      '<div class="exwpm-wrap"><p class="exw-note">Simulate a spending cut or income change, track net worth over time, and see how your savings goals\\u2019 reach-by dates shift - all derived from what you\\u2019ve already logged, nothing new to enter except the scenario itself.</p>' +
+      '<div class="exwpm-wrap"><p class="exw-note">Simulate a spending cut or income change, track net worth over time, and see how your savings goals’ reach-by dates shift - all derived from what you’ve already logged, nothing new to enter except the scenario itself.</p>' +
       Ho(e) +
       Xo(e) +
       Vo() +

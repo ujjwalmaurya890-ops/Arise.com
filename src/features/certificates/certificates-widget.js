@@ -2570,11 +2570,19 @@ Certificates to compare:
               s(e.settings.query || "") +
               '" /><select data-role="category-filter" aria-label="Filter by category">' +
               $e(e.settings.category) +
-              '</select><button type="button" class="crt-btn" data-action="manage-categories" title="Rename or delete custom categories">🏷️ Categories</button><button type="button" class="crt-btn" data-action="collapse-all-categories">▸ Collapse all</button><button type="button" class="crt-btn" data-action="expand-all-categories">▾ Expand all</button><div class="crt-view-toggle" role="group"><button type="button" class="crt-btn' +
+              '</select><button type="button" class="crt-btn" data-action="manage-categories" title="Rename or delete custom categories">🏷️ Categories</button><button type="button" class="crt-btn" data-action="collapse-all-categories">▸ Collapse all</button><button type="button" class="crt-btn" data-action="expand-all-categories">▾ Expand all</button><div class="crt-view-toggle" role="group" aria-label="Certificate layout"><button type="button" class="crt-btn' +
               (e.settings.viewMode !== "list" ? " crt-btn-active" : "") +
-              '" data-action="view-grid">▦</button><button type="button" class="crt-btn' +
+              '" data-action="view-grid" aria-label="Grid view" aria-pressed="' +
+              (e.settings.viewMode !== "list") +
+              '">' +
+              (window.AriseIcons ? window.AriseIcons.svg("grid") : "▦") +
+              '</button><button type="button" class="crt-btn' +
               (e.settings.viewMode === "list" ? " crt-btn-active" : "") +
-              '" data-action="view-list">☰</button></div><select data-role="sort" aria-label="Sort certificates"><option value="recent"' +
+              '" data-action="view-list" aria-label="List view" aria-pressed="' +
+              (e.settings.viewMode === "list") +
+              '">' +
+              (window.AriseIcons ? window.AriseIcons.svg("rows") : "☰") +
+              '</button></div><select data-role="sort" aria-label="Sort certificates"><option value="recent"' +
               (e.settings.sort === "recent" ? " selected" : "") +
               '>Recently updated</option><option value="title"' +
               (e.settings.sort === "title" ? " selected" : "") +

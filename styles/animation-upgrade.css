@@ -1322,11 +1322,16 @@ html[data-theme] .arise-pwb-density[aria-pressed="true"]::before {
 .water-reminder-toast,
 .et-toast,
 #cp-toast,
-#upp-toast,
 #arise-xp-breakdown-toast,
 #arise-shared-toast {
   animation: uxa-toast-in var(--motion-panel) var(--ease-enter) both;
 }
+
+/* #upp-toast is a persistent element hidden at rest via opacity:0 and shown
+   with [data-show=true]. Animating it unconditionally with `both` fill would
+   pin opacity:1 (and the keyframe transform) after the entrance and leave the
+   empty toast permanently visible bottom-centre; its own transition already
+   animates show/hide. */
 
 /* #cp-toast and #arise-shared-toast are horizontally centred with
    translateX(-50%); keep that centring when the shared keyframe applies by
@@ -1582,13 +1587,16 @@ html.perf-lite .uxa-cursor-glow::after {
   .water-reminder-toast,
   .et-toast,
   #cp-toast,
-  #upp-toast,
   #arise-xp-breakdown-toast,
   #arise-shared-toast {
     animation: none !important;
     opacity: 1 !important;
     transform: none !important;
   }
+
+  /* #upp-toast rests hidden (opacity:0) — forcing opacity:1 here would keep
+     the empty toast visible under reduced motion. Its own transition handles
+     show/hide without movement. */
 
   html.uxa-booting #arise-main > header,
   html.uxa-booting #arise-main > .arise-page-widget-bar,

@@ -242,7 +242,13 @@
             d = o.total / Math.max(1, s),
             h = null;
           return (
-            v.total > 0 ? (h = ((o.total - v.total) / v.total) * 100) : o.total > 0 && (h = "new"),
+            // Only compare once the current month has logged minutes; a 0-min
+            // month (e.g. day 1) would otherwise badge "▼ 100% vs last month".
+            o.total > 0
+              ? v.total > 0
+                ? (h = ((o.total - v.total) / v.total) * 100)
+                : (h = "new")
+              : null,
             {
               label: H[i] + " " + r,
               total: o.total,
@@ -323,7 +329,14 @@
             i[o.weekIndex] = o.label;
           });
           for (var s = 0; s < e; s++)
-            r += "<span class='hh-month-label'>" + (i[s] || "") + "</span>";
+            r +=
+              "<span class='hh-month-label' style='grid-column:" +
+              (s + 1) +
+              "/" +
+              (s + 2) +
+              "'>" +
+              (i[s] || "") +
+              "</span>";
           return (
             "<div class='hh-months' style='grid-template-columns:repeat(" +
             e +

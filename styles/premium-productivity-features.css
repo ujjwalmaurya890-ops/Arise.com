@@ -6,6 +6,6 @@
 .upp-command-foot kbd{font:600 .62rem/1 var(--font-mono, monospace);border:1px solid var(--border);border-radius:5px;padding:.12rem .28rem;background:var(--surface-muted);color:var(--text-secondary);margin-right:.15rem}
 @media (max-width:640px){.upp-command-foot{display:none}.upp-command-key{display:none}}
 @media (prefers-reduced-motion:reduce){.upp-command-item{transition:none!important}}
-.upp-health-head{flex-direction:column;gap:.55rem}}@media(prefers-reduced-motion:reduce){.upp-bottom-nav button,.upp-command-fab,.upp-command-item,.upp-command-overlay,.upp-toast,.upp-health-actions button{transition:background-color 90ms linear,border-color 90ms linear,color 90ms linear,opacity 90ms linear!important;transform:none!important}}
+.upp-health-head{flex-direction:column;gap:.55rem}}@media(prefers-reduced-motion:reduce){.upp-bottom-nav button,.upp-command-fab,.upp-command-item,.upp-command-overlay,.upp-toast,.upp-health-actions button{transition:background-color 90ms linear,border-color 90ms linear,color 90ms linear,opacity 90ms linear!important;transform:none!important}.upp-toast{transform:translate(-50%)!important}}
 
 html[data-theme-mode="dark"] .upp-bottom-nav button[data-active="true"]{color:var(--primary-fg,#829bff)!important}

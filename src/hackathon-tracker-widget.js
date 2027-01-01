@@ -2843,7 +2843,9 @@
       }
       ((s += ut()),
         (s += U("overview", function () {
-          return ia(e) + na(e);
+          return e.length
+            ? ia(e) + na(e)
+            : '<div class="htw-empty"><div class="htw-empty-icon">📊</div><div class="htw-empty-title">Your hackathon overview starts here</div><div class="htw-empty-body">Once you log your first hackathon, this overview fills in with totals, best and average rank, team projects and your most common role. Click "Add Hackathon" to begin.</div></div>';
         })),
         (s += U("hackathons", function () {
           var p = "";

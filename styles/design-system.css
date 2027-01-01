@@ -232,6 +232,12 @@ html[data-theme] .quick-action:hover {
   box-shadow: var(--elevation-2) !important;
   border-color: var(--border-strong) !important;
 }
+/* Quick Action tiles render a bare keyboard letter above the icon. No
+   single-key handler exists for them (navigation uses G-then-key chords), so
+   the unstyled span just reads as a stray letter — hide it. */
+.quick-action .qa-shortcut {
+  display: none;
+}
 html[data-theme-mode="light"] .glass,
 html[data-theme-mode="light"] .glass-premium,
 html[data-theme-mode="light"] .glass-strong,

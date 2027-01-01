@@ -220,11 +220,17 @@
         scrollByStep(140);
       });
 
+      // Own the chevrons in a dedicated wrapper instead of mutating the host
+      // parent: the host can be a widget's column-layout root (e.g. .crt),
+      // and styling it as a centered flex row collapses that widget's cards.
       var parent = rail.parentNode;
       if (parent) {
-        parent.classList.add("wnav-chevron-wrap");
-        parent.insertBefore(prevBtn, rail);
-        parent.insertBefore(nextBtn, rail.nextSibling);
+        var wrap = document.createElement("div");
+        wrap.className = "wnav-chevron-wrap";
+        parent.insertBefore(wrap, rail);
+        wrap.appendChild(prevBtn);
+        wrap.appendChild(rail);
+        wrap.appendChild(nextBtn);
       }
     }
 

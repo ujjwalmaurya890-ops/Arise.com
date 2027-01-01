@@ -24,3 +24,6 @@ assets/chunks/
 
 # Transient CJS copies created by scripts/_run-test.cjs
 tests/*.runner.cjs
+
+# Local visual-QA capture output (qa-capture.cjs): screenshots + audit JSONs
+.qa-shots/

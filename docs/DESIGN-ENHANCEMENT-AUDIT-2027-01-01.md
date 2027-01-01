@@ -63,3 +63,15 @@ Screenshots: `.probe/shots/baseline/` (gitignored). They show the dashboard and 
 | 6. Theme integration | Not started |
 | 7. Responsive and accessibility | Overflow baseline measured. Floating-UI and badge issues identified. Not fixed. |
 | 8. QA | Build and full test suite pass on the baseline. Visual before-and-after comparison pending implementation. |
+
+## 7. Implemented in this pass
+
+| Change | File | Verification |
+|---|---|---|
+| Single mobile dock contract (`--dock-row-1`, `--dock-row-2`, scoped below 1024px). The bell, knowledge-assistant compass, Session log, Saved pill, theme switcher, Top button and toast now sit in two non-overlapping rows above the bottom navigation. This supersedes conflicting per-widget bottom offsets. | `styles/design-system.css` | Measured fixed-element rectangles at 375px: no overlaps. Visual check of dashboard at 375px. |
+| Certificates stats block fills its flex row and renders two columns (previously a 164px single column). | `styles/features/certificates/certificates.css` | Measured: 325px wide, two 140px columns. |
+| `.stat-badge` labels stay on one line ("STUDY TODAY" no longer wraps). | `styles/design-system.css` | Measured: `white-space: nowrap`, 88px wide. |
+
+Post-change checks: the QA probe (dashboard at eight viewports and seven secondary sections, dark and light) reported 44 rows with zero overflow, zero page errors and zero console errors. `npm test` exits 0.
+
+Not addressed in this pass: the emoji glyph boxes (§3.4), the token migration of literal colours (§5.3), font evaluation (§4), per-theme contrast and theme-transition testing (§4).

@@ -48,12 +48,13 @@ exports.handler = async function (event) {
     return respond(405, { error: "Method not allowed." }, cors);
   }
 
-  const handle = parseHandle(event.path);
-  if (!handle || !/^[A-Za-z0-9_]{1,50}$/.test(handle)) {
+  const contests = isContestsRoute(event.path);
+  const handle = contests ? null : parseHandle(event.path);
+  if (!contests && (!handle || !/^[A-Za-z0-9_]{1,50}$/.test(handle))) {
     return respond(400, { error: "Missing or invalid CodeChef handle." }, cors);
   }
 
-  const cacheKey = handle.toLowerCase();
+  const cacheKey = contests ? "contests" : handle.toLowerCase();
   const cached = cache.get(cacheKey);
   if (cached && cached.expiresAt > Date.now()) {
     return respond(200, cached.data, Object.assign({ "x-cc-cache": "hit" }, cors));
@@ -62,7 +63,7 @@ exports.handler = async function (event) {
   try {
     const data = await retry(
       function () {
-        return fetchFromMirror(handle);
+        return fetchFromMirror(handle, contests);
       },
       2,
       500
@@ -73,7 +74,9 @@ exports.handler = async function (event) {
     const status = err.status || 502;
     const message =
       status === 404
-        ? "CodeChef handle not found."
+        ? contests
+          ? "CodeChef contests are unavailable."
+          : "CodeChef handle not found."
         : status === 429
           ? "Rate limit reached — please try again shortly."
           : "Couldn't reach CodeChef's community API right now. Please try again shortly.";
@@ -84,6 +87,15 @@ exports.handler = async function (event) {
     );
   }
 };
+
+function isContestsRoute(path) {
+  const parts = String(path || "")
+    .split("/")
+    .filter(Boolean);
+  const i = parts.indexOf("codechef");
+  const rest = i >= 0 ? parts.slice(i + 1) : [];
+  return rest.length === 1 && rest[0] === "contests";
+}
 
 function parseHandle(path) {
   // /.netlify/functions/codechef/handle/tourist  (or /api/codechef/handle/tourist)
@@ -96,16 +108,17 @@ function parseHandle(path) {
   return null;
 }
 
-async function fetchFromMirror(handle) {
+async function fetchFromMirror(handle, contests) {
   const controller = new AbortController();
   const timeout = setTimeout(function () {
     controller.abort();
   }, FETCH_TIMEOUT_MS);
   let res;
   try {
-    res = await fetch(MIRROR_BASE + "/handle/" + encodeURIComponent(handle), {
-      signal: controller.signal
-    });
+    res = await fetch(
+      contests ? MIRROR_BASE + "/contests" : MIRROR_BASE + "/handle/" + encodeURIComponent(handle),
+      { signal: controller.signal }
+    );
   } finally {
     clearTimeout(timeout);
   }

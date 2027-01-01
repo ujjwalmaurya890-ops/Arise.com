@@ -166,6 +166,19 @@
 }
 
 @media (max-width: 680px) {
+  .arem-head {
+    flex-wrap: wrap;
+  }
+  .arem-head h2 {
+    min-width: 0;
+  }
+  .arem-state {
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
   .arem-toggles {
     grid-template-columns: 1fr;
   }

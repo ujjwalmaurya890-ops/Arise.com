@@ -114,7 +114,7 @@
       E = { loading: !1, error: null, data: null },
       mr = 9e5,
       fr = K("arise-cp-codeforces-cache-v1"),
-      Fe = "https://codeforces.com/api",
+      Fe = "/api/public-api/codeforces/api",
       P = { loading: !1, error: null, data: null },
       gr = K("arise-cp-codechef-cache-v1"),
       tt = "/api/codechef",
@@ -122,7 +122,7 @@
       hr = K("arise-cp-atcoder-cache-v1"),
       T = { loading: !1, error: null, data: null },
       br = K("arise-cp-codewars-cache-v1"),
-      yr = "https://www.codewars.com/api/v1",
+      yr = "/api/public-api/codewars/api/v1",
       _ = { loading: !1, error: null, data: null },
       wr = K("arise-cp-gfg-cache-v1"),
       kr = "/api/gfg",
@@ -1626,7 +1626,7 @@
   }
   function ga(e) {
     return ce(
-      "https://atcoder.jp/users/" + encodeURIComponent(e) + "/history/json",
+      "/api/public-api/atcoder/users/" + encodeURIComponent(e) + "/history/json",
       "AtCoder handle not found."
     ).then(function (t) {
       if (!Array.isArray(t)) throw new Error("AtCoder handle not found.");
@@ -1722,7 +1722,7 @@
       ((U.loading = !0),
         (U.error = null),
         g(),
-        Ee("https://codeforces.com/api/contest.list?gym=false", {
+        Ee(Fe + "/contest.list?gym=false", {
           errorFor: function () {
             return "Couldn't reach Codeforces.";
           }
@@ -5667,7 +5667,7 @@ END:VCALENDAR\r
         label: "AtCoder",
         icon: "🟨",
         kind: "Official (undocumented) endpoint",
-        url: "https://atcoder.jp/users/tourist/history/json",
+        url: "/api/public-api/atcoder/users/tourist/history/json",
         note: "Same per-user endpoint real syncs use, checked against a known active handle."
       }
     ];
@@ -5913,7 +5913,7 @@ END:VCALENDAR\r
       ((O.loading = !0),
         (O.error = null),
         g(),
-        Ee("https://kenkoooo.com/atcoder/resources/contests.json", {
+        Ee("/api/public-api/atcoder/resources/contests.json", {
           errorFor: function () {
             return "Couldn't reach AtCoder's public contest list.";
           }

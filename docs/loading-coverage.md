@@ -5,26 +5,26 @@ Chromium session with the mocked cloud transport. Regenerate rather than edit.
 
 | Route | Loading surface observed | Settle (1440) | Loader CLS | Route CLS 1440 / 390 | Leftover placeholder | aria-busy | Overflow 1440/390 |
 |---|---|---:|---:|---:|---|---|---|
-| Dashboard | None needed (synchronous render) | 127 ms | 0 | 0.0001 / 0 | none | cleared | none |
-| DSA Tracker | Skeleton + top progress | 282 ms | 0 | 0.0067 / 0.0003 | none | cleared | none |
-| Development | None needed (synchronous render) | 285 ms | 0 | 0 / 0.0003 | none | cleared | none |
-| Competitive Programming | Skeleton + top progress | 165 ms | 0 | 0.0229 / 0.1162 | none | cleared | none |
-| CSE Syllabus | None needed (synchronous render) | 302 ms | 0 | 0.0224 / 0.072 | none | cleared | none |
-| Placement Tracker | Skeleton + top progress | 192 ms | 0 | 0.0231 / 0.1191 | none | cleared | none |
-| Hackathon Tracker | Top progress (render is synchronous) | 153 ms | 0 | 0.056 / 0.289 | none | cleared | none |
-| Certificates | Top progress (render is synchronous) | 162 ms | 0 | 0.0238 / 0.2747 | none | cleared | none |
-| Learning | None needed (synchronous render) | 198 ms | 0 | 0.0223 / 0.072 | none | cleared | none |
-| Exam Tracker | None needed (synchronous render) | 154 ms | 0 | 0 / 0.072 | none | cleared | none |
-| Attendance & Skills | Skeleton + top progress | 229 ms | 0 | 0.0001 / 0.0003 | none | cleared | none |
-| CGPA Tracker | Top progress (render is synchronous) | 196 ms | 0 | 0 / 0 | none | cleared | none |
-| Projects | Top progress (render is synchronous) | 254 ms | 0 | 0.0446 / 0.0777 | none | cleared | none |
-| Social Media | Top progress (render is synchronous) | 159 ms | 0 | 0 / 0 | none | cleared | none |
-| Expenses | Top progress (render is synchronous) | 190 ms | 0 | 0 / 0.0003 | none | cleared | none |
-| Notes | Skeleton + top progress | 188 ms | 0 | 0 / 0.0003 | none | cleared | none |
-| Resources | Top progress (render is synchronous) | 150 ms | 0 | 0.0001 / 0 | none | cleared | none |
-| Analytics | Skeleton + top progress | 579 ms | 0 | 0.0223 / 0.0723 | none | cleared | none |
-| Achievements | None needed (synchronous render) | 218 ms | 0 | 0 / 0.0406 | none | cleared | none |
-| Settings | Top progress (render is synchronous) | 183 ms | 0 | 0.0001 / 0 | none | cleared | none |
+| Dashboard | None needed (synchronous render) | 2885 ms | 0 | 0 / 0.0003 | none | cleared | none |
+| DSA Tracker | Skeleton + top progress | 419 ms | 0 | 0.0872 / 0.0003 | none | cleared | none |
+| Development | None needed (synchronous render) | 262 ms | 0 | 0.0001 / 0 | none | cleared | none |
+| Competitive Programming | Skeleton + top progress | 155 ms | 0 | 0.0227 / 0.0652 | none | cleared | none |
+| CSE Syllabus | Top progress (render is synchronous) | 189 ms | 0 | 0.0222 / 0.0488 | none | cleared | none |
+| Placement Tracker | Skeleton + top progress | 144 ms | 0 | 0.0229 / 0.1191 | none | cleared | none |
+| Hackathon Tracker | Top progress (render is synchronous) | 140 ms | 0 | 0 / 0 | none | cleared | none |
+| Certificates | Top progress (render is synchronous) | 173 ms | 0 | 0.0102 / 0.0003 | none | cleared | none |
+| Learning | None needed (synchronous render) | 198 ms | 0 | 0.0222 / 0.304 | none | cleared | none |
+| Exam Tracker | None needed (synchronous render) | 176 ms | 0 | 0.0227 / 0.1253 | none | cleared | none |
+| Attendance & Skills | Skeleton + top progress | 222 ms | 0 | 0.0001 / 0.0003 | none | cleared | none |
+| CGPA Tracker | Top progress (render is synchronous) | 175 ms | 0 | 0 / 0 | none | cleared | none |
+| Projects | Top progress (render is synchronous) | 184 ms | 0 | 0.0222 / 0.0777 | none | cleared | none |
+| Social Media | Top progress (render is synchronous) | 154 ms | 0 | 0 / 0.072 | none | cleared | none |
+| Expenses | Top progress (render is synchronous) | 167 ms | 0 | 0 / 0.0003 | none | cleared | none |
+| Notes | Skeleton + top progress | 194 ms | 0 | 0 / 0.0003 | none | cleared | none |
+| Resources | Top progress (render is synchronous) | 154 ms | 0 | 0 / 0 | none | cleared | none |
+| Analytics | Skeleton + top progress | 316 ms | 0 | 0.0221 / 0.0723 | none | cleared | none |
+| Achievements | None needed (synchronous render) | 192 ms | 0 | 0.0001 / 0.0406 | none | cleared | none |
+| Settings | Top progress (render is synchronous) | 150 ms | 0 | 0 / 0.725 | none | cleared | none |
 
 ## Cold-chunk pass (chunks throttled by 320 ms)
 

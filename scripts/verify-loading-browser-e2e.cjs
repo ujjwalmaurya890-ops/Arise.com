@@ -16,7 +16,6 @@ const { buildSync } = require("esbuild");
 const { fixture } = require("../tests/cloud/helpers.cjs");
 
 const origin = process.env.ARISE_TEST_URL || "http://127.0.0.1:8123";
-const f = fixture();
 
 const authSource = `
 import { createController } from './src/cloud/auth-controller.js';
@@ -75,10 +74,16 @@ const bundle = buildSync({
   // Set while the connectivity check intentionally pulls the network: requests
   // that die from the simulated outage are expected, everything else is not.
   let simulatedOffline = false;
+  let expectedSheetFailure = false;
+  let expectedAiFailure = false;
   const contexts = [];
   const metricsReport = {};
 
   async function makeAuthContext(options = {}, routeHooks = {}) {
+    // Each scenario is independent. Sharing one UID-backed fixture between
+    // still-open contexts creates accidental version conflicts and hides the
+    // console errors that this suite is intended to detect.
+    const cloudFixture = fixture();
     const context = await browser.newContext({
       viewport: options.viewport || { width: 1440, height: 900 },
       reducedMotion: options.reducedMotion || "no-preference",
@@ -131,7 +136,7 @@ const bundle = buildSync({
       }
       const request = route.request();
       const url = new URL(request.url());
-      const result = await f.handler({
+      const result = await cloudFixture.handler({
         httpMethod: request.method(),
         headers: request.headers(),
         queryStringParameters: Object.fromEntries(url.searchParams),
@@ -144,8 +149,19 @@ const bundle = buildSync({
       });
     });
 
+    // Keep deployed Firebase credentials out of browser fixtures. The real
+    // Pod handler has its own authenticated unit suite.
+    await context.route("**/api/pod**", route =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        headers: { "cache-control": "no-store" },
+        body: JSON.stringify({ pod: null, serverDay: "2027-01-01" })
+      })
+    );
+
     if (routeHooks.setup) {
-      await routeHooks.setup(context);
+      await routeHooks.setup(context, cloudFixture);
     }
 
     const page = await context.newPage();
@@ -162,15 +178,20 @@ const bundle = buildSync({
       }
     });
     page.on("console", msg => {
-      if (msg.type() === "error") {
-        const txt = msg.text();
-        if (
-          !(simulatedOffline && txt.includes("ERR_INTERNET_DISCONNECTED")) &&
-          !txt.includes("Failed to load resource: the server responded with a status of 50") &&
-          !txt.includes("net::ERR_NAME_NOT_RESOLVED")
-        ) {
-          consoleErrors.push(txt);
-        }
+      if (msg.type() !== "error") return;
+      const txt = msg.text();
+      const location = msg.location();
+      const url = location.url || "";
+      const isExpectedSheetFailure =
+        expectedSheetFailure &&
+        url.includes("interview_sheets_data.json") &&
+        txt.includes("status of 503");
+      const isExpectedAiFailure =
+        expectedAiFailure && url.endsWith("/api/ai-ask") && txt.includes("status of 502");
+      const expectedOffline =
+        simulatedOffline && (txt.includes("ERR_INTERNET_DISCONNECTED") || url.startsWith(origin));
+      if (!isExpectedSheetFailure && !isExpectedAiFailure && !expectedOffline) {
+        consoleErrors.push(txt + (url ? " [" + url + "]" : ""));
       }
     });
     return { context, page };
@@ -184,7 +205,7 @@ const bundle = buildSync({
     const { page } = await makeAuthContext(
       { viewport: { width: 1440, height: 900 } },
       {
-        setup: async ctx => {
+        setup: async (ctx, cloudFixture) => {
           // Intercept /api/cloud once with a small delay to inspect #cloud-gate[data-busy="true"]
           await ctx.unroute("**/api/cloud**");
           await ctx.route("**/api/cloud**", async route => {
@@ -194,7 +215,7 @@ const bundle = buildSync({
             }
             const request = route.request();
             const url = new URL(request.url());
-            const result = await f.handler({
+            const result = await cloudFixture.handler({
               httpMethod: request.method(),
               headers: request.headers(),
               queryStringParameters: Object.fromEntries(url.searchParams),
@@ -585,12 +606,14 @@ const bundle = buildSync({
       aiCallCount++;
       await new Promise(r => setTimeout(r, 260));
       if (failAi) {
+        expectedAiFailure = true;
         await route.fulfill({
           status: 502,
           contentType: "application/json",
           body: JSON.stringify({ error: "Simulated upstream timeout" })
         });
       } else {
+        expectedAiFailure = false;
         await route.fulfill({
           status: 200,
           contentType: "application/json",
@@ -733,8 +756,10 @@ const bundle = buildSync({
           await ctx.route("**/interview_sheets_data.json*", async route => {
             await new Promise(r => setTimeout(r, 220));
             if (failSheets) {
+              expectedSheetFailure = true;
               await route.fulfill({ status: 503, body: "Service Unavailable" });
             } else {
+              expectedSheetFailure = false;
               await route.continue();
             }
           });

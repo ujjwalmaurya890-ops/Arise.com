@@ -18,7 +18,8 @@ const { adapt } = require(path.join(root, "api/_netlify-adapter.cjs"));
     "pod",
     "leetcode",
     "codechef",
-    "gfg"
+    "gfg",
+    "public-api"
   ]) {
     assert.ok(fs.existsSync(path.join(root, "api", name + ".js")), "api/" + name + ".js exists");
   }
@@ -70,7 +71,7 @@ const { adapt } = require(path.join(root, "api/_netlify-adapter.cjs"));
   // real assets (a 200 HTML response cached as JavaScript breaks the app).
   const rewrites = vercel.rewrites || [];
   const apiRoutes = rewrites.filter(rule => rule.source.startsWith("/api/"));
-  assert.equal(apiRoutes.length, 8, "every API path is rewritten to its function");
+  assert.equal(apiRoutes.length, 9, "every API path is rewritten to its function");
   assert.ok(
     apiRoutes.some(rule => rule.source === "/api/pod" && rule.destination === "/api/pod.js"),
     "the Study Pod endpoint has its own rewrite"

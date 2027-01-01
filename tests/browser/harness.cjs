@@ -82,6 +82,17 @@ async function authenticatedContext(browser, options = {}) {
     });
     await route.fulfill({ status: result.statusCode, headers: result.headers, body: result.body });
   });
+  // The real Pod handler requires deployed Firebase credentials. Browser
+  // fixtures use the same empty state as an account that has not joined a pod;
+  // the handler itself is covered by tests/test-study-pod.cjs.
+  await context.route("**/api/pod**", route =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      headers: { "cache-control": "no-store" },
+      body: JSON.stringify({ pod: null, serverDay: "2027-01-01" })
+    })
+  );
   return context;
 }
 

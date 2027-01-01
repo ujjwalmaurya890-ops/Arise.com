@@ -9,6 +9,7 @@
   bottom: 7rem;
   z-index: 950;
   height: 2.1rem;
+  min-height: 44px;
   display: inline-flex;
   align-items: center;
   gap: .3rem;
@@ -198,6 +199,12 @@
   .fsa-day { grid-template-columns: 2.8rem 1fr 3rem; }
   .fsa-day-sources { grid-column: 1 / -1; }
   .fsa-launcher { bottom: calc(8.4rem + env(safe-area-inset-bottom)); }
+}
+@media (max-width: 600px) {
+  /* Keep the launcher clear of the right-aligned account and theme controls. */
+  .fsa-launcher {
+    right: 11rem;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .fsa-btn, .fsa-day-fill { transition: none !important; }

@@ -202,7 +202,16 @@
     window[name] = stub;
   });
   function isStub(fn) {
-    return !!(fn && (fn.__ariseStub || (fn.__ariseOriginal && fn.__ariseOriginal.__ariseStub)));
+    // mount-safety and widget-reset may each wrap the same mount function.
+    // Unwrap the whole chain: treating an outer wrapper as "ready" while the
+    // original is still a stub drops the queued mount and leaves a blank route.
+    var seen = [];
+    while (typeof fn === "function" && seen.indexOf(fn) === -1) {
+      if (fn.__ariseStub) return true;
+      seen.push(fn);
+      fn = fn.__ariseOriginal;
+    }
+    return false;
   }
   function clearSkeleton(el) {
     if (

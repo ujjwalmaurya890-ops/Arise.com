@@ -775,7 +775,7 @@
       (total > queue.length
         ? " · showing the first " + queue.length + " of a " + cap + "-card cap"
         : "") +
-      '</div><div class="rd-muted">Grading updates the SM-2 schedule on this device and in your account sync.</div></div>';
+      '</div><div class="rd-dim">Grading updates the SM-2 schedule on this device and in your account sync.</div></div>';
     if (!current) {
       return (
         header +
@@ -793,7 +793,7 @@
       escapeHtml(current.topic) +
       '</span><span class="rd-chip rd-chip-quiet">' +
       escapeHtml(current.source) +
-      '</span><span class="rd-muted">reps ' +
+      '</span><span class="rd-dim">reps ' +
       current.reps +
       " · lapses " +
       current.lapses +
@@ -838,7 +838,7 @@
       intervalLabel(preview.easy) +
       "</span></button>" +
       "</div>" +
-      '<p class="rd-muted rd-small">Grade what you actually produced out loud or on paper. Again = could not recall, Hard = recalled with effort, Good = correct with the key points, Easy = immediate and complete.</p>' +
+      '<p class="rd-dim rd-small">Grade what you actually produced out loud or on paper. Again = could not recall, Hard = recalled with effort, Good = correct with the key points, Easy = immediate and complete.</p>' +
       "</div>"
     );
   }
@@ -855,7 +855,7 @@
           '<li class="rd-card-row">' +
           '<div class="rd-card-main"><div class="rd-card-prompt">' +
           escapeHtml(card.prompt) +
-          '</div><div class="rd-muted rd-small">' +
+          '</div><div class="rd-dim rd-small">' +
           escapeHtml(card.topic) +
           " · " +
           escapeHtml(card.source) +
@@ -881,11 +881,11 @@
     return (
       '<div class="rd-stack">' +
       '<div class="rd-deck-tools">' +
-      '<div><div class="rd-tool-title">Core CS prompts</div><div class="rd-muted rd-small">' +
+      '<div><div class="rd-tool-title">Core CS prompts</div><div class="rd-dim rd-small">' +
       CORE_PROMPTS.length +
       " prompts for OS, DBMS, CN, OOP and COA with a points-to-hit checklist.</div>" +
       '<button type="button" class="rd-btn rd-btn-primary" data-rd-action="seed-core">Add core prompts</button></div>' +
-      '<div><div class="rd-tool-title">From your syllabus</div><div class="rd-muted rd-small">' +
+      '<div><div class="rd-tool-title">From your syllabus</div><div class="rd-dim rd-small">' +
       (subjects
         ? subjects +
           " subjects with units available. Generated prompts quote the unit and its weightage."
@@ -901,7 +901,7 @@
       '<button type="button" class="rd-btn" data-rd-action="seed-syllabus"' +
       (subjects ? "" : " disabled") +
       ">Add syllabus prompts</button></div>" +
-      '<div><div class="rd-tool-title">Weak interview answers</div><div class="rd-muted rd-small">' +
+      '<div><div class="rd-tool-title">Weak interview answers</div><div class="rd-dim rd-small">' +
       (weak
         ? weak +
           " saved weak answer(s) in Mock Interview Loop. Your notes stay where they are; only a prompt is copied."
@@ -919,7 +919,7 @@
           rows +
           "</ul>" +
           (list.length > 60
-            ? '<p class="rd-muted rd-small">Showing 60 of ' + list.length + " cards.</p>"
+            ? '<p class="rd-dim rd-small">Showing 60 of ' + list.length + " cards.</p>"
             : "")
         : '<div class="rd-empty"><div class="rd-empty-title">No cards yet.</div><p>Start with the core CS prompts — they are the fastest way to check whether you can actually explain a subject.</p></div>') +
       "</div>"
@@ -949,7 +949,7 @@
           "</select></label>"
         : "") +
       '<div class="rd-actions"><button type="submit" class="rd-btn rd-btn-primary">Add card</button>' +
-      '<span class="rd-muted rd-small">Duplicate prompts are ignored, so importing twice is safe.</span></div>' +
+      '<span class="rd-dim rd-small">Duplicate prompts are ignored, so importing twice is safe.</span></div>' +
       "</form>"
     );
   }
@@ -981,16 +981,16 @@
       '<div class="rd-stats">' +
       '<div class="rd-stat"><div class="rd-stat-value">' +
       info.cards +
-      '</div><div class="rd-muted rd-small">cards</div></div>' +
+      '</div><div class="rd-dim rd-small">cards</div></div>' +
       '<div class="rd-stat"><div class="rd-stat-value">' +
       info.due +
-      '</div><div class="rd-muted rd-small">due now</div></div>' +
+      '</div><div class="rd-dim rd-small">due now</div></div>' +
       '<div class="rd-stat"><div class="rd-stat-value">' +
       (info.retention30 == null ? "—" : info.retention30 + "%") +
-      '</div><div class="rd-muted rd-small">30-day recall (grades ≥ Hard)</div></div>' +
+      '</div><div class="rd-dim rd-small">30-day recall (grades ≥ Hard)</div></div>' +
       '<div class="rd-stat"><div class="rd-stat-value">' +
       info.activeDays30 +
-      '</div><div class="rd-muted rd-small">active days in 30</div></div>' +
+      '</div><div class="rd-dim rd-small">active days in 30</div></div>' +
       "</div>" +
       '<div class="rd-two-col"><div><h3 class="rd-h3">Cards by source</h3><ul class="rd-source-list">' +
       (sources || "<li><span>No cards yet</span><strong>0</strong></li>") +
@@ -1011,7 +1011,7 @@
           );
         })
         .join("") +
-      '</div><p class="rd-muted rd-small">' +
+      '</div><p class="rd-dim rd-small">' +
       info.reviewed30 +
       " graded reviews in the last 30 days. A review is only recorded when you grade a card.</p></div></div>"
     );
@@ -1027,12 +1027,12 @@
         navBar.panelWrap("stats", statsPanel)
       : duePanel();
     return (
-      '<header class="rd-head"><div><h2 class="rd-title" id="rd-title">Recall Deck</h2>' +
+      '<div class="rd-head"><div><h2 class="rd-title" id="rd-title">Recall Deck</h2>' +
       '<p class="rd-sub">Retrieval practice for theory subjects, syllabus units and the interview answers you got wrong. ' +
       "Nothing here is auto-graded: you rate what you actually recalled.</p></div>" +
       '<div class="rd-due-badge" aria-live="polite">' +
       dueCount({ now: new Date() }) +
-      " due</div></header>" +
+      " due</div></div>" +
       (state.message
         ? '<p class="rd-notice" data-tone="' +
           escapeHtml(state.tone) +

@@ -1,222 +1,212 @@
-/* Study Pod (src/study-pod-widget.js) — scoped .sp- styles only. */
+/* ============================================================================
+   Study Pod — styles/study-pod.css
+   Scoped to .sp-* only, token-only values (see recall-deck.css header notes).
+
+   Reuses two existing ARISE components instead of re-implementing them:
+     * the create/join switch is the shared widget-nav pill rail (.wnav /
+       .wnav-pill, owned by src/widget-nav.js + styles/widget-nav.css);
+     * the busy bar is the shared loading component (.ars-progress, owned by
+       styles/loading-system.css).
+   ========================================================================== */
+
 .sp-shell {
   display: flex;
   flex-direction: column;
-  gap: 0.9rem;
+  gap: var(--space-4);
 }
 .sp-head {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 1rem;
+  gap: var(--space-4);
   flex-wrap: wrap;
 }
 .sp-title {
-  font-family: var(--font-display);
-  font-size: 1.15rem;
-  font-weight: 800;
-  color: var(--text-primary);
-  margin: 0 0 0.2rem;
+  margin: 0 0 var(--space-1);
 }
 .sp-sub {
   margin: 0;
   max-width: 64ch;
-  font-size: 0.8rem;
-  line-height: 1.55;
-  color: var(--text-tertiary);
+  font-size: var(--fs-body-sm);
+  line-height: var(--lh-body);
+  color: var(--text-body-secondary);
 }
 .sp-sync {
-  font-size: 0.72rem;
+  font-size: var(--fs-caption);
 }
 .sp-notice {
   margin: 0;
-  padding: 0.55rem 0.75rem;
-  border-radius: 10px;
-  border: 1px solid var(--border);
-  background: var(--surface-muted);
-  color: var(--text-secondary);
-  font-size: 0.8rem;
-  line-height: 1.5;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-control);
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-section);
+  color: var(--text-body-secondary);
+  font-size: var(--fs-body-sm);
+  line-height: var(--lh-body);
 }
 .sp-notice[data-tone="success"] {
-  border-color: var(--success);
-  background: color-mix(in srgb, var(--success) 12%, var(--surface));
-  color: var(--text-primary);
+  border-color: var(--success-border);
+  background: var(--success-bg);
+  color: var(--success-ink);
 }
 .sp-notice[data-tone="danger"] {
-  border-color: var(--danger);
-  background: color-mix(in srgb, var(--danger) 12%, var(--surface));
-  color: var(--text-primary);
-}
-.sp-progress {
-  height: 3px;
-  border-radius: 999px;
-  background: linear-gradient(90deg, transparent, var(--primary), transparent);
-  animation: sp-sweep 1.2s linear infinite;
+  border-color: var(--danger-border);
+  background: var(--danger-bg);
+  color: var(--danger-ink);
 }
 .sp-intro {
   margin: 0;
-  font-size: 0.82rem;
-  line-height: 1.6;
-  color: var(--text-secondary);
   max-width: 70ch;
+  font-size: var(--fs-body-sm);
+  line-height: var(--lh-body);
+  color: var(--text-body-secondary);
 }
+/* Shared pill rail: only placement is scoped here. */
 .sp-tabs {
-  display: inline-flex;
-  gap: 0.2rem;
-  padding: 0.2rem;
-  border-radius: 999px;
-  background: var(--surface-muted);
-  border: 1px solid var(--border);
   align-self: flex-start;
-}
-.sp-tab {
-  border: none;
-  background: transparent;
-  color: var(--text-tertiary);
-  font: inherit;
-  font-size: 0.76rem;
-  font-weight: 700;
-  padding: 0.32rem 0.8rem;
-  border-radius: 999px;
-  cursor: pointer;
-}
-.sp-tab:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: 2px;
-}
-.sp-tab-active {
-  background: var(--surface);
-  color: var(--text-primary);
-  box-shadow: var(--shadow-sm);
+  margin-bottom: 0;
 }
 .sp-form,
 .sp-checkin {
   display: flex;
   flex-direction: column;
-  gap: 0.6rem;
+  gap: var(--space-3);
   max-width: 520px;
 }
 .sp-label {
   display: flex;
   flex-direction: column;
-  gap: 0.3rem;
-  font-size: 0.74rem;
-  font-weight: 700;
-  color: var(--text-secondary);
+  gap: var(--space-1);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-semibold);
+  color: var(--text-body-secondary);
 }
+/* Field surface/border/focus are owned by design-system.css. */
 .sp-label input {
   font: inherit;
-  font-size: 0.84rem;
-  font-weight: 500;
-  padding: 0.45rem 0.6rem;
-  border-radius: 10px;
-  border: 1px solid var(--border);
-  background: var(--surface);
-  color: var(--text-primary);
-}
-.sp-label input:focus {
-  outline: none;
-  border-color: var(--primary);
+  font-size: var(--fs-body-sm);
+  font-weight: var(--fw-regular);
+  padding: var(--space-2) var(--space-3);
 }
 .sp-btn {
-  font-size: 0.78rem;
-  font-weight: 700;
-  padding: 0.42rem 0.85rem;
-  border-radius: 999px;
-  border: 1px solid var(--border);
-  background: var(--surface);
-  color: var(--text-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  min-height: var(--control-height-sm);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-control);
+  border: 1px solid var(--border-primary);
+  background: var(--surface-card);
+  color: var(--text-body);
+  font-size: var(--fs-button);
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-snug);
   cursor: pointer;
   align-self: flex-start;
+  transition:
+    background-color var(--motion-fast) var(--ease-standard),
+    border-color var(--motion-fast) var(--ease-standard),
+    color var(--motion-fast) var(--ease-standard);
 }
 .sp-btn:hover {
-  background: var(--surface-hover);
+  background: var(--surface-interactive);
+  border-color: var(--border-strong);
 }
 .sp-btn:focus-visible {
-  outline: 2px solid var(--primary);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
+  box-shadow: 0 0 0 4px var(--ring);
 }
 .sp-btn:disabled {
-  opacity: 0.5;
+  background: var(--disabled-bg);
+  border-color: var(--disabled-border);
+  color: var(--disabled-fg);
   cursor: not-allowed;
 }
 .sp-btn-primary {
-  background: var(--primary);
-  border-color: var(--primary);
-  color: var(--primary-contrast);
+  background: var(--brand-primary);
+  border-color: var(--brand-primary);
+  color: var(--brand-on-primary);
 }
 .sp-btn-primary:hover {
-  opacity: 0.92;
-  background: var(--primary);
+  background: var(--brand-primary-hover);
+  border-color: var(--brand-primary-hover);
+  color: var(--brand-on-primary-hover);
+}
+.sp-btn-primary:disabled {
+  color: var(--brand-on-primary);
+  opacity: 0.6;
 }
 .sp-btn-danger {
-  color: var(--danger);
+  background: transparent;
+  border-color: var(--border-primary);
+  color: var(--danger-ink);
+}
+.sp-btn-danger:hover {
+  background: var(--danger-bg);
+  border-color: var(--danger-border);
+  color: var(--danger-ink);
 }
 .sp-pod-head {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 0.8rem;
+  gap: var(--space-3);
   flex-wrap: wrap;
 }
 .sp-pod-name {
-  font-family: var(--font-display);
-  font-size: 1rem;
-  font-weight: 800;
+  font-size: var(--fs-h3);
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-snug);
   color: var(--text-primary);
 }
 .sp-invite {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.8rem;
+  gap: var(--space-3);
   flex-wrap: wrap;
-  border: 1px dashed var(--border);
-  border-radius: var(--radius-lg);
-  padding: 0.6rem 0.8rem;
-  background: var(--surface-muted);
+  border: 1px solid var(--border-primary);
+  border-radius: var(--radius-card);
+  padding: var(--space-3) var(--space-4);
+  background: var(--surface-section);
 }
 .sp-code {
-  font-family: var(--font-mono, monospace);
-  font-size: 1.05rem;
-  font-weight: 800;
-  letter-spacing: 0.18em;
+  font-family: var(--font-mono);
+  font-size: var(--fs-body-lg);
+  font-weight: var(--fw-semibold);
+  letter-spacing: var(--ls-data);
   color: var(--text-primary);
 }
 .sp-checkin {
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  background: var(--surface-muted);
-  padding: 0.8rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
+  background: var(--surface-section);
+  padding: var(--space-3) var(--space-4);
   max-width: 100%;
 }
 .sp-checkin-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.6rem;
-  font-size: 0.86rem;
+  gap: var(--space-2);
+  font-size: var(--fs-body-sm);
   color: var(--text-primary);
 }
 .sp-check {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
-  font-size: 0.78rem;
-  font-weight: 700;
-  color: var(--text-secondary);
+  gap: var(--space-1);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-semibold);
+  color: var(--text-body-secondary);
 }
 .sp-check input {
-  accent-color: var(--primary);
+  accent-color: var(--brand-primary);
 }
 .sp-h3 {
-  font-size: 0.76rem;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--text-tertiary);
-  margin: 0.2rem 0 0;
+  margin: var(--space-1) 0 0;
 }
 .sp-members {
   list-style: none;
@@ -224,106 +214,99 @@
   padding: 0;
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-  gap: 0.6rem;
+  gap: var(--space-3);
 }
 .sp-member {
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  background: var(--surface);
-  padding: 0.65rem 0.75rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
+  background: var(--surface-card);
+  padding: var(--space-3);
 }
 .sp-member-head {
   display: flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: var(--space-1);
   justify-content: space-between;
   flex-wrap: wrap;
-  font-size: 0.84rem;
+  font-size: var(--fs-body-sm);
   color: var(--text-primary);
+}
+.sp-member-head strong {
+  font-weight: var(--fw-semibold);
 }
 .sp-you {
-  font-size: 0.64rem;
-  font-weight: 800;
+  font-size: var(--fs-overline);
+  font-weight: var(--fw-semibold);
+  letter-spacing: var(--ls-label);
   text-transform: uppercase;
-  letter-spacing: 0.05em;
-  padding: 0.05rem 0.4rem;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--primary) 16%, var(--surface));
-  border: 1px solid color-mix(in srgb, var(--primary) 35%, var(--border));
-  color: var(--text-primary);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--primary-soft);
+  border: 1px solid var(--border-selected);
+  color: var(--primary-ink);
 }
 .sp-chip {
-  font-size: 0.68rem;
-  font-weight: 700;
-  padding: 0.1rem 0.45rem;
-  border-radius: 999px;
-  border: 1px solid var(--border);
-  background: var(--surface-muted);
-  color: var(--text-tertiary);
+  font-size: var(--fs-overline);
+  font-weight: var(--fw-semibold);
+  letter-spacing: var(--ls-label);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-primary);
+  background: var(--surface-section);
+  color: var(--text-body-secondary);
 }
 .sp-chip-done {
-  border-color: color-mix(in srgb, var(--success) 45%, var(--border));
-  color: var(--success);
-  background: color-mix(in srgb, var(--success) 10%, var(--surface));
+  border-color: var(--success-border);
+  background: var(--success-bg);
+  color: var(--success-ink);
 }
 .sp-commitment {
-  margin: 0.35rem 0 0;
-  font-size: 0.78rem;
-  line-height: 1.5;
-  color: var(--text-secondary);
+  margin: var(--space-1) 0 0;
+  font-size: var(--fs-body-sm);
+  line-height: var(--lh-body);
+  color: var(--text-body-secondary);
 }
 .sp-week {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  margin-top: 0.5rem;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
 }
 .sp-days {
   display: flex;
-  gap: 3px;
+  gap: var(--space-1);
   flex: 1;
 }
 .sp-day {
   flex: 1;
   height: 10px;
-  border-radius: 3px;
-  background: var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-active);
 }
 .sp-day[data-tone="partial"] {
-  background: color-mix(in srgb, var(--warning) 70%, var(--surface));
+  background: var(--warning-fg);
 }
 .sp-day[data-tone="done"] {
-  background: var(--success);
+  background: var(--success-fg);
 }
 .sp-muted {
-  color: var(--text-tertiary);
+  color: var(--text-body-secondary);
+}
+.sp-dim {
+  color: var(--text-body-tertiary);
 }
 .sp-small {
-  font-size: 0.74rem;
-  line-height: 1.5;
+  font-size: var(--fs-caption);
+  line-height: var(--lh-body);
   margin: 0;
 }
 .sp-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
-}
-@keyframes sp-sweep {
-  0% {
-    opacity: 0.4;
-    transform: translateX(-8%);
-  }
-  50% {
-    opacity: 1;
-    transform: translateX(8%);
-  }
-  100% {
-    opacity: 0.4;
-    transform: translateX(-8%);
-  }
+  gap: var(--space-2);
 }
 @media (prefers-reduced-motion: reduce) {
-  .sp-progress {
-    animation: none;
+  .sp-btn {
+    transition: none;
   }
 }

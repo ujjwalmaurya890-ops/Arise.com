@@ -706,7 +706,7 @@
       "</dl>" +
       (metrics.measuredSpeech
         ? ""
-        : '<p class="sd-muted sd-small">No transcript was produced, so pace, fillers and pauses are genuinely unknown. Arise does not estimate them.</p>') +
+        : '<p class="sd-dim sd-small">No transcript was produced, so pace, fillers and pauses are genuinely unknown. Arise does not estimate them.</p>') +
       '<div class="sd-actions">' +
       (session && session.guidance
         ? '<button type="button" class="sd-btn" data-sd-action="add-card">Add missed point as a Recall Deck card</button>'
@@ -714,7 +714,7 @@
       '<button type="button" class="sd-btn" data-sd-action="again">Answer another question</button>' +
       "</div>" +
       (window.AriseRecallDeck && !session.transcript
-        ? '<p class="sd-muted sd-small">Transcript saving is off, so only the numbers above are kept.</p>'
+        ? '<p class="sd-dim sd-small">Transcript saving is off, so only the numbers above are kept.</p>'
         : "") +
       "</div>"
     );
@@ -723,9 +723,9 @@
   function historyHtml() {
     var list = history();
     if (!list.length)
-      return '<p class="sd-muted sd-small">No drills yet. Start with one answer — ninety seconds is enough to hear the difference.</p>';
+      return '<p class="sd-dim sd-small">No drills yet. Start with one answer — ninety seconds is enough to hear the difference.</p>';
     return (
-      '<table class="sd-table"><caption class="sd-h3">Recent drills</caption><thead><tr>' +
+      '<table class="sd-table"><caption class="sd-table-caption">Recent drills</caption><thead><tr>' +
       '<th scope="col">When</th><th scope="col">Mode</th><th scope="col">Question</th><th scope="col">Time</th><th scope="col">Pace</th><th scope="col">Fillers</th></tr></thead><tbody>' +
       list
         .map(function (entry) {
@@ -774,14 +774,12 @@
       escapeHtml(state.session.prompt) +
       "</p>" +
       (state.session.guidance
-        ? '<p class="sd-muted sd-small">Points to hit: ' +
-          escapeHtml(state.session.guidance) +
-          "</p>"
+        ? '<p class="sd-dim sd-small">Points to hit: ' + escapeHtml(state.session.guidance) + "</p>"
         : "") +
       '<div class="sd-transcript" aria-label="Live transcript">' +
       (state.session.transcript
         ? escapeHtml(state.session.transcript)
-        : '<span class="sd-muted">Listening… speak normally; pauses are fine.</span>') +
+        : '<span class="sd-dim">Listening… speak normally; pauses are fine.</span>') +
       (state.partial ? '<span class="sd-partial"> ' + escapeHtml(state.partial) + "</span>" : "") +
       "</div>" +
       (state.speechError
@@ -797,7 +795,7 @@
     var session = state.session || store.current;
     if (!session || session.status === "running") return "";
     if (session.status === "abandoned")
-      return '<p class="sd-muted sd-small">The last drill was discarded. Nothing was added to history.</p>';
+      return '<p class="sd-dim sd-small">The last drill was discarded. Nothing was added to history.</p>';
     return (
       '<div class="sd-results"><div class="sd-result-head"><strong>Last answer</strong>' +
       '<span class="sd-chip">' +
@@ -852,17 +850,17 @@
       ">Start drill</button>" +
       "</div>" +
       (support.speech
-        ? '<p class="sd-muted sd-small">Speech input is available. Audio is processed by the browser and never uploaded by Arise.</p>'
+        ? '<p class="sd-dim sd-small">Speech input is available. Audio is processed by the browser and never uploaded by Arise.</p>'
         : '<p class="sd-notice" data-tone="muted">' + escapeHtml(support.reason) + "</p>")
     );
   }
 
   function shellHtml() {
     return (
-      '<header class="sd-head"><div><h2 class="sd-title" id="sd-title">Speak Mode</h2>' +
+      '<div class="sd-head"><div><h2 class="sd-title" id="sd-title">Speak Mode</h2>' +
       '<p class="sd-sub">Practise the spoken version of an interview answer. Arise times you, transcribes on this device and computes delivery metrics — it does not grade what you said.</p></div>' +
       (state.running ? '<span class="sd-chip sd-chip-live">live</span>' : "") +
-      "</header>" +
+      "</div>" +
       (state.message
         ? '<p class="sd-notice" data-tone="' +
           escapeHtml(state.tone) +
@@ -905,7 +903,7 @@
     transcript.innerHTML =
       (state.session.transcript
         ? escapeHtml(state.session.transcript)
-        : '<span class="sd-muted">Listening… speak normally; pauses are fine.</span>') +
+        : '<span class="sd-dim">Listening… speak normally; pauses are fine.</span>') +
       (state.partial ? '<span class="sd-partial"> ' + escapeHtml(state.partial) + "</span>" : "");
     var error = mounted.querySelector(".sd-live .sd-notice");
     if (state.speechError) {

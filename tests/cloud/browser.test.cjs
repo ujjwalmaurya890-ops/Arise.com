@@ -596,3 +596,27 @@ test("a stale migration consent cannot upload anonymous progress after the accou
   assert.equal(b.native.getItem("notes"), '["belongs only to the first person"]');
   b.close();
 });
+
+test("navigation preferences stay device-local and never enter the cloud queue", async () => {
+  const b = browser(fixture()),
+    key = "arise-navigation-state-v1",
+    value = JSON.stringify({ v: 1, favorites: ["dsa"], recents: [], last: "dsa" });
+  await b.login();
+  await b.api.sync.flush();
+  assert.equal(b.w.AriseSyncSchema.isLocalOnly(key), true);
+  assert.equal(b.w.AriseSyncSchema.isLocalKey(key), false);
+
+  b.w.localStorage.setItem(key, value);
+  assert.equal(b.native.getItem(key), value);
+  assert.equal(
+    b.native.getItem("arise:account:uid-1:" + encodeURIComponent(key)),
+    null,
+    "the account-scoped physical key is not created"
+  );
+  assert.equal(
+    b.api.sync.queue.some(operation => operation.key === key),
+    false,
+    "navigation writes do not start cloud synchronization"
+  );
+  b.close();
+});

@@ -18,6 +18,7 @@
     "audit:storage": "node scripts/tools/audit-storage.cjs",
     "test:browser:engineering": "node scripts/verify-engineering-browser.cjs",
     "test:browser:widget-nav": "node tests/browser/widget-nav-e2e.cjs",
+    "test:browser:navigation": "node tests/browser/navigation-deeplink-e2e.cjs",
     "test:performance": "node scripts/measure-dashboard.cjs",
     "test:browser:coverage": "node scripts/audit-loading-coverage.cjs",
     "check:emojis": "node scripts/check-emojis.cjs",

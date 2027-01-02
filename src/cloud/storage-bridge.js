@@ -12,7 +12,7 @@
     internalTransactions = new WeakSet();
   var listeners = [];
   var deviceKey = function (key) {
-    return /^(firebase:|__sak|arise-perf-mode$|arise-chunks$)/.test(key);
+    return /^(firebase:|__sak|arise-perf-mode$|arise-chunks$|arise-navigation-state-v1$)/.test(key);
   };
   var physical = function (key) {
     return prefix + encodeURIComponent(key);

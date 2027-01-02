@@ -387,6 +387,14 @@
         sensitive: !1
       },
       {
+        key: "arise-navigation-state-v1",
+        owner: "src/navigation-state.js",
+        description:
+          "Device-local navigation state: favourited destinations, recently visited destinations (most recent first, capped) and the last-visited destination. Stores destination ids only, never page content; ids that no longer resolve are dropped on read.",
+        schemaVersion: 1,
+        sensitive: !1
+      },
+      {
         key: "arise-command-recents-v1",
         owner: "src/premium-productivity-features.js",
         description:

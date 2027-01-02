@@ -306,6 +306,10 @@
       var s = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       window.scrollTo({ top: 0, behavior: s ? "auto" : "smooth" });
     }
+    try {
+      if (window.AriseNavState && typeof window.AriseNavState.setActive === "function")
+        window.AriseNavState.setActive(e, { source: t.source || "palette" });
+    } catch {}
     ((y = t.navKey || G(e)),
       B(),
       typeof t.after == "function" && setTimeout(t.after, t.delay || 320));
@@ -421,6 +425,48 @@
   }
   function pe() {
     var e = [];
+    (function ariseNavGroups(base) {
+      // Favourites and recently-visited destinations come from the shared
+      // navigation state, so the palette shows the same list as the sidebar
+      // and the resume banner instead of keeping a third copy.
+      if (!window.AriseNavState || !window.AriseNavRegistry) return;
+      var registry = window.AriseNavRegistry;
+      var state = window.AriseNavState;
+      var active = state.getActive();
+      var seen = {};
+      state.getFavorites().forEach(function (id) {
+        var entry = registry.get(id);
+        if (!entry) return;
+        seen[id] = true;
+        base.push({
+          type: "Section",
+          icon: entry.icon,
+          title: entry.label,
+          preview: "Favourite · " + (entry.description || entry.category || "Saved destination"),
+          tag: "Favourite",
+          action: function () {
+            p(id, { navKey: G(id) });
+          }
+        });
+      });
+      state.getRecents().forEach(function (row) {
+        var id = row.id;
+        if (seen[id] || id === active) return;
+        var entry = registry.get(id);
+        if (!entry) return;
+        seen[id] = true;
+        base.push({
+          type: "Section",
+          icon: entry.icon,
+          title: entry.label,
+          preview: "Recently visited · " + (entry.description || entry.category || "Destination"),
+          tag: "Recent",
+          action: function () {
+            p(id, { navKey: G(id) });
+          }
+        });
+      });
+    })(e);
     (oe.forEach(function (a) {
       e.push({
         type: "Section",
@@ -971,6 +1017,49 @@
               localStorage.removeItem(_RECENTS_KEY);
             } catch {}
             T("Command history cleared.");
+          }
+        },
+        {
+          type: "Action",
+          icon: "star",
+          title: "Toggle Favourite for Current Page",
+          preview: "Add or remove the page you are on from the Favourites group",
+          tag: "Favourite",
+          action: function () {
+            var state = window.AriseNavState;
+            var registry = window.AriseNavRegistry;
+            if (!state || !registry) {
+              T("Favourites are unavailable on this screen.");
+              return;
+            }
+            var id = state.getActive();
+            var entry = id ? registry.get(id) : null;
+            if (!entry) {
+              T("Open a module first, then favourite it.");
+              return;
+            }
+            var favoured = state.toggleFavorite(entry.id);
+            T(
+              favoured
+                ? "Added " + entry.label + " to favourites."
+                : "Removed " + entry.label + " from favourites."
+            );
+          }
+        },
+        {
+          type: "Action",
+          icon: "star",
+          title: "Clear All Favourites",
+          preview: "Remove every favourited destination",
+          tag: "Favourite",
+          action: function () {
+            var state = window.AriseNavState;
+            if (!state) {
+              T("Favourites are unavailable on this screen.");
+              return;
+            }
+            state.clearFavorites();
+            T("Favourites cleared.");
           }
         }
       ),
@@ -1796,5 +1885,19 @@
         document.hidden || v();
       }));
   }
+  // Public navigation handle. AriseNavRegistry.go() delegates here so the
+  // registry never grows a second navigation mechanism; this is the same
+  // function the palette's own results use.
+  window.ArisePalette = {
+    version: "2.0.0",
+    go: function (id, options) {
+      if (typeof id !== "string" || !id) return false;
+      p(id, options || {});
+      return true;
+    },
+    open: N,
+    close: g,
+    isOpen: _
+  };
   document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", ne) : ne();
 })();

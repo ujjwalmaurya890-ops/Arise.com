@@ -57,7 +57,7 @@ const SHELL = `<!doctype html><html><body>
   </div>
 </body></html>`;
 
-function boot(storage) {
+function boot(storage, options) {
   const dom = new JSDOM(SHELL, {
     url: "https://arise.test/",
     runScripts: "outside-only",
@@ -67,6 +67,10 @@ function boot(storage) {
   w.AriseIcons = { svg: () => "" };
   w.scrollTo = () => {};
   for (const [key, value] of Object.entries(storage || {})) w.localStorage.setItem(key, value);
+  if (options?.navigation) {
+    w.eval(read("src/navigation-registry.js"));
+    w.eval(read("src/navigation-state.js"));
+  }
   w.eval(read("src/premium-productivity-features.js"));
   w.document.dispatchEvent(new w.Event("DOMContentLoaded"));
   return w;
@@ -280,6 +284,27 @@ const titleOf = el => el.querySelector(".upp-command-title").textContent;
     "storage-schema allows the recents key to sync"
   );
   ok(keys.includes("arise-command-recents-v1"), "the key manifest documents the recents key");
+}
+
+// 9. Shared navigation favourites and recents feed the real palette.
+{
+  const w = boot(
+    {
+      "arise-navigation-state-v1": JSON.stringify({
+        v: 1,
+        favorites: ["dsa"],
+        recents: [{ id: "notes", at: 1 }],
+        last: "dsa"
+      })
+    },
+    { navigation: true }
+  );
+  openPalette(w);
+  type(w, "");
+  const titles = items(w).map(titleOf);
+  ok(titles.includes("DSA Tracker"), "the palette includes a shared favourite");
+  ok(titles.includes("Notes & Wiki"), "the palette includes a shared recent destination");
+  w.close();
 }
 
 /* ------------------------------------------------------------------ report -- */

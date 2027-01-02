@@ -210,7 +210,7 @@
     "arise-certificates-files-db-v1": "certFiles"
   };
   function isLocalOnly(key) {
-    return /^(backupCenter:|userSession$|cloudSyncState$|arise-perf-mode$|arise-chunks$|arise-loading-config$|__arise_.*_test__$)/.test(
+    return /^(backupCenter:|userSession$|cloudSyncState$|arise-perf-mode$|arise-chunks$|arise-loading-config$|arise-navigation-state-v1$|__arise_.*_test__$)/.test(
       key
     );
   }

@@ -378,10 +378,17 @@ const bundle = buildSync({
     });
     assert.match((await f.request()("?action=read&key=notes")).value, /offline-note/);
     console.log("PASS: offline pending queue reconnects and saves without duplication.");
-    await b.page.locator("#cloud-account summary").click();
-    await b.page.locator("#cloud-signout").click();
-    await b.page.waitForFunction(() => !window.AriseAuth?.snapshot().isAuthenticated);
-    assert.equal(await b.page.locator("#root").isVisible(), false);
+    // The other authenticated contexts deliberately share the fixture and may
+    // legitimately poll a remote update and reload while this test is running.
+    // Use a quiet context for the logout assertion so that expected remote
+    // refresh cannot detach the account controls underneath Playwright.
+    await a.context.close();
+    await b.context.close();
+    const d = await authenticatedContext({ width: 390, height: 844 });
+    await d.page.locator("#cloud-account summary").click();
+    await d.page.locator("#cloud-signout").click();
+    await d.page.waitForFunction(() => !window.AriseAuth?.snapshot().isAuthenticated);
+    assert.equal(await d.page.locator("#root").isVisible(), false);
     console.log("PASS: logout locks protected pages.");
     assert.deepEqual(errors, [], "Browser runtime errors: " + errors.join("; "));
     console.log("PASS: no uncaught Chromium runtime errors. Screenshots are in .test-artifacts/.");

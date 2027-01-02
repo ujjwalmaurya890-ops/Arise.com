@@ -160,7 +160,7 @@
   }
   function Z(e) {
     return (
-      '<nav class="et-card et-toolbar" aria-label="Exam Tracker views"><div class="et-tabs">' +
+      '<nav class="et-card et-toolbar" aria-label="Exam Tracker views"><div class="et-tabs" data-wnav-adopt="true">' +
       K.map(function (t) {
         return (
           '<button class="et-tab" type="button" data-tab="' +

@@ -4079,7 +4079,7 @@
           Or(e) +
           "</div></div></div>",
         s =
-          '<div class="csu-tabs">' +
+          '<div class="csu-tabs" data-wnav-adopt="true">' +
           rr
             .map(function (l) {
               return (

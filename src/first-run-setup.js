@@ -1951,7 +1951,7 @@
       (activeTab === "import" ? "" : " hidden") +
       "><div><h3>Import existing data</h3>" +
       "<p>Preview first. Imports merge with existing records, skip duplicates, and never clear a tracker.</p></div>" +
-      '<div class="frs-import-types" role="tablist" aria-label="CSV import type">' +
+      '<div class="frs-import-types" data-wnav-optout="true" role="tablist" aria-label="CSV import type">' +
       Object.keys(IMPORT_TYPES)
         .map(function (key) {
           return (
@@ -2044,7 +2044,7 @@
       (store.status === "complete"
         ? '<span class="frs-badge" data-tone="success">Saved</span>'
         : "") +
-      '</div><div class="frs-steps" role="tablist" aria-label="Setup steps">' +
+      '</div><div class="frs-steps" data-wnav-optout="true" role="tablist" aria-label="Setup steps">' +
       stepButton("academics", 1, "Academics") +
       stepButton("goals", 2, "Goals") +
       stepButton("availability", 3, "Availability") +

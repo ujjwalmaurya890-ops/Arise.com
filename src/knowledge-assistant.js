@@ -671,7 +671,7 @@
         '<div class="ka-head"><div><h2 id="ka-title">Knowledge health</h2>' +
         '<p class="ka-status" role="status"></p></div>' +
         '<button type="button" class="ka-btn ka-close" data-ka-action="close" aria-label="Close knowledge health">✕</button></div>' +
-        '<div class="ka-tabs" role="tablist" aria-label="Knowledge views">' +
+        '<div class="ka-tabs" data-wnav-adopt="true" role="tablist" aria-label="Knowledge views">' +
         TABS.map(function (pair) {
           return (
             '<button type="button" role="tab" class="ka-tab" data-ka-tab="' +

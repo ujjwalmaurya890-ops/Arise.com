@@ -532,7 +532,9 @@
     if (!list.length)
       return '<div class="dd-empty"><div class="dd-empty-title">No cases in this track.</div></div>';
     return (
-      '<div class="dd-filters" role="group" aria-label="Filter cases by track">' +
+      // Shared ARISE pill rail (styles/widget-nav.css) for the track filter,
+      // keeping segmented-control semantics: role=group + aria-pressed.
+      '<div class="wnav dd-filters" role="group" aria-label="Filter cases by track">' +
       [
         ["all", "All"],
         ["hld", "High-level design"],
@@ -540,8 +542,8 @@
       ]
         .map(function (entry) {
           return (
-            '<button type="button" class="dd-filter' +
-            (state.filter === entry[0] ? " dd-filter-active" : "") +
+            '<button type="button" class="wnav-pill' +
+            (state.filter === entry[0] ? " wnav-pill-active" : "") +
             '" aria-pressed="' +
             (state.filter === entry[0]) +
             '" data-dd-action="filter" data-track="' +
@@ -564,7 +566,7 @@
             '</span> <span class="dd-chip dd-chip-quiet">' +
             escapeHtml(item.difficulty) +
             "</span></div>" +
-            '<p class="dd-muted dd-small">' +
+            '<p class="dd-dim dd-small">' +
             escapeHtml(item.prompt) +
             " · " +
             item.rubric.length +
@@ -589,7 +591,7 @@
       '<div class="dd-attempt">' +
       '<div class="dd-attempt-head"><div><div class="dd-case-title">' +
       escapeHtml(found.title) +
-      '</div><div class="dd-muted dd-small">' +
+      '</div><div class="dd-dim dd-small">' +
       escapeHtml(found.track) +
       " · " +
       escapeHtml(found.difficulty) +
@@ -679,7 +681,7 @@
         return entry.status === "done";
       })[0] || null;
     if (!attempt)
-      return '<p class="dd-muted dd-small">No scored attempt yet. Finish one to see the breakdown.</p>';
+      return '<p class="dd-dim dd-small">No scored attempt yet. Finish one to see the breakdown.</p>';
     var found = caseById(attempt.caseId);
     if (!found) return "";
     return (
@@ -709,7 +711,8 @@
           escapeHtml(attempt.id) +
           '">Add ' +
           attempt.missed.length +
-          " missed concept(s) to Recall Deck</button></div>"
+          (attempt.missed.length === 1 ? " missed concept" : " missed concepts") +
+          " to Recall Deck</button></div>"
         : "") +
       (found.followUps.length
         ? '<details class="dd-follow"><summary>Follow-up questions for the next attempt</summary><ul class="dd-list">' +
@@ -729,7 +732,7 @@
     var info = stats();
     return (
       '<div class="dd-history"><div class="dd-history-head"><h3 class="dd-h3">History</h3>' +
-      '<span class="dd-muted dd-small">' +
+      '<span class="dd-dim dd-small">' +
       info.completed +
       " scored · average " +
       (info.average == null ? "—" : info.average + "%") +
@@ -760,9 +763,9 @@
   function shellHtml() {
     var running = current();
     return (
-      '<header class="dd-head"><div><h2 class="dd-title" id="dd-title">Design Drill</h2>' +
+      '<div class="dd-head"><div><h2 class="dd-title" id="dd-title">Design Drill</h2>' +
       '<p class="dd-sub">Timed high-level and low-level design practice with an anchored rubric you score yourself. ' +
-      "Arise does not grade your design and does not store a model answer.</p></div></header>" +
+      "Arise does not grade your design and does not store a model answer.</p></div></div>" +
       (state.message
         ? '<p class="dd-notice" data-tone="' +
           escapeHtml(state.tone) +

@@ -408,7 +408,7 @@
     return (
       '<div class="sp-week"><div class="sp-days" role="img" aria-label="Last seven days">' +
       cells +
-      '</div><span class="sp-muted sp-small">' +
+      '</div><span class="sp-dim sp-small">' +
       total +
       " min</span></div>"
     );
@@ -454,7 +454,7 @@
     return (
       '<div class="sp-pod-head"><div><div class="sp-pod-name">' +
       escapeHtml(pod.name) +
-      '</div><div class="sp-muted sp-small">' +
+      '</div><div class="sp-dim sp-small">' +
       pod.memberCount +
       " of " +
       pod.maxMembers +
@@ -466,12 +466,12 @@
       (state.busy ? " disabled" : "") +
       ">Refresh</button></div>" +
       (store.inviteCode
-        ? '<div class="sp-invite"><div><div class="sp-muted sp-small">Invite code (shown only on this device)</div>' +
+        ? '<div class="sp-invite"><div><div class="sp-dim sp-small">Invite code (shown only on this device)</div>' +
           '<code class="sp-code">' +
           escapeHtml(store.inviteCode) +
           "</code></div>" +
           '<button type="button" class="sp-btn" data-sp-action="copy-code">Copy</button></div>'
-        : '<p class="sp-muted sp-small">No invite code stored on this device. A new code is only issued when a pod is created.</p>') +
+        : '<p class="sp-dim sp-small">No invite code stored on this device. A new code is only issued when a pod is created.</p>') +
       '<form class="sp-checkin" data-sp-form="checkin">' +
       '<div class="sp-checkin-head"><strong>Today’s check-in</strong><label class="sp-check"><input type="checkbox" data-sp-done' +
       (today && today.done ? " checked" : "") +
@@ -501,7 +501,7 @@
           ">Dissolve pod</button>"
         : "") +
       "</div>" +
-      '<p class="sp-muted sp-small">Leaving deletes your membership and check-ins. ' +
+      '<p class="sp-dim sp-small">Leaving deletes your membership and check-ins. ' +
       (pod.owner ? "Dissolving removes the pod for everyone. " : "") +
       "Arise never re-shares this data outside the pod.</p>"
     );
@@ -513,16 +513,19 @@
       '<p class="sp-intro">A pod is a small accountability group inside this deployment. ' +
       "It shares your display name, today’s commitment, whether you did it, minutes and the last seven days. " +
       "It never shares notes, problems, applications or your email.</p>" +
-      '<div class="sp-tabs" role="tablist" aria-label="Create or join a pod">' +
-      '<button type="button" role="tab" aria-selected="' +
+      // Shared ARISE pill rail + segmented-control semantics (role=group with
+      // aria-pressed), so hover, focus and 44px touch targets come from
+      // styles/widget-nav.css instead of a second tab implementation.
+      '<div class="wnav sp-tabs" role="group" aria-label="Create or join a pod">' +
+      '<button type="button" class="wnav-pill' +
+      (mode !== "join" ? " wnav-pill-active" : "") +
+      '" aria-pressed="' +
       (mode !== "join") +
-      '" class="sp-tab' +
-      (mode !== "join" ? " sp-tab-active" : "") +
       '" data-sp-action="mode-create">Create</button>' +
-      '<button type="button" role="tab" aria-selected="' +
+      '<button type="button" class="wnav-pill' +
+      (mode === "join" ? " wnav-pill-active" : "") +
+      '" aria-pressed="' +
       (mode === "join") +
-      '" class="sp-tab' +
-      (mode === "join" ? " sp-tab-active" : "") +
       '" data-sp-action="mode-join">Join</button></div>' +
       (mode === "join"
         ? '<form class="sp-form" data-sp-form="join">' +
@@ -541,7 +544,7 @@
           '<button type="submit" class="sp-btn sp-btn-primary"' +
           (state.busy ? " disabled" : "") +
           ">Create pod</button></form>") +
-      '<p class="sp-muted sp-small">Sign-in is still required, and only the five approved accounts can join. ' +
+      '<p class="sp-dim sp-small">Sign-in is still required, and only the five approved accounts can join. ' +
       "A pod holds at most five people.</p>"
     );
   }
@@ -552,14 +555,14 @@
     var cachedNote =
       !pod || !store.lastFetchedAt
         ? ""
-        : '<span class="sp-muted sp-small">Last synced ' +
+        : '<span class="sp-dim sp-small">Last synced ' +
           escapeHtml(relativeTime(store.lastFetchedAt)) +
           "</span>";
     return (
-      '<header class="sp-head"><div><h2 class="sp-title" id="sp-title">Study Pod</h2>' +
+      '<div class="sp-head"><div><h2 class="sp-title" id="sp-title">Study Pod</h2>' +
       '<p class="sp-sub">Opt-in accountability with the other approved accounts on this deployment. Derived numbers only.</p></div>' +
       (cachedNote ? '<div class="sp-sync">' + cachedNote + "</div>" : "") +
-      "</header>" +
+      "</div>" +
       (state.message
         ? '<p class="sp-notice" data-tone="' +
           escapeHtml(state.tone) +
@@ -568,7 +571,7 @@
           "</p>"
         : "") +
       (state.busy
-        ? '<div class="sp-progress" role="progressbar" aria-label="Contacting the pod service"></div>'
+        ? '<div class="ars-progress sp-progress" data-mode="indeterminate" role="progressbar" aria-label="Contacting the pod service"><div class="ars-progress-track"><div class="ars-progress-fill"></div></div></div>'
         : "") +
       (pod ? podHtml(pod, store) : emptyHtml(store))
     );

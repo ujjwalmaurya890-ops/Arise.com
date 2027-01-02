@@ -1,73 +1,58 @@
-/* Design Drill (src/design-drill-widget.js) — scoped .dd- styles only. */
+/* ============================================================================
+   Design Drill — styles/design-drill.css
+   Scoped to .dd-* only, token-only values (see recall-deck.css header notes).
+
+   The track filter is the shared widget-nav pill rail (.wnav / .wnav-pill,
+   owned by styles/widget-nav.css) with ARISE's segmented-control semantics
+   (role=group + aria-pressed), so it inherits the app's hover, focus and
+   44px touch-target rules instead of re-implementing them.
+   ========================================================================== */
+
 .dd-shell {
   display: flex;
   flex-direction: column;
-  gap: 0.9rem;
+  gap: var(--space-4);
 }
 .dd-head {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 1rem;
+  gap: var(--space-4);
 }
 .dd-title {
-  font-family: var(--font-display);
-  font-size: 1.15rem;
-  font-weight: 800;
-  color: var(--text-primary);
-  margin: 0 0 0.2rem;
+  margin: 0 0 var(--space-1);
 }
 .dd-sub {
   margin: 0;
   max-width: 66ch;
-  font-size: 0.8rem;
-  line-height: 1.55;
-  color: var(--text-tertiary);
+  font-size: var(--fs-body-sm);
+  line-height: var(--lh-body);
+  color: var(--text-body-secondary);
 }
 .dd-notice {
   margin: 0;
-  padding: 0.55rem 0.75rem;
-  border-radius: 10px;
-  border: 1px solid var(--border);
-  background: var(--surface-muted);
-  color: var(--text-secondary);
-  font-size: 0.8rem;
-  line-height: 1.5;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-control);
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-section);
+  color: var(--text-body-secondary);
+  font-size: var(--fs-body-sm);
+  line-height: var(--lh-body);
 }
 .dd-notice[data-tone="success"] {
-  border-color: var(--success);
-  background: color-mix(in srgb, var(--success) 12%, var(--surface));
-  color: var(--text-primary);
+  border-color: var(--success-border);
+  background: var(--success-bg);
+  color: var(--success-ink);
 }
 .dd-notice[data-tone="danger"] {
-  border-color: var(--danger);
-  background: color-mix(in srgb, var(--danger) 12%, var(--surface));
-  color: var(--text-primary);
+  border-color: var(--danger-border);
+  background: var(--danger-bg);
+  color: var(--danger-ink);
 }
+/* Shared pill rail: only placement is scoped here. */
 .dd-filters {
-  display: inline-flex;
-  gap: 0.2rem;
-  padding: 0.2rem;
-  border-radius: 999px;
-  border: 1px solid var(--border);
-  background: var(--surface-muted);
   align-self: flex-start;
-}
-.dd-filter {
-  border: none;
-  background: transparent;
-  color: var(--text-tertiary);
-  font: inherit;
-  font-size: 0.74rem;
-  font-weight: 700;
-  padding: 0.32rem 0.7rem;
-  border-radius: 999px;
-  cursor: pointer;
-}
-.dd-filter-active {
-  background: var(--surface);
-  color: var(--text-primary);
-  box-shadow: var(--shadow-sm);
+  margin-bottom: 0;
 }
 .dd-case-list {
   list-style: none;
@@ -75,329 +60,376 @@
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.45rem;
+  gap: var(--space-2);
 }
 .dd-case {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 0.8rem;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  background: var(--surface);
-  padding: 0.6rem 0.75rem;
+  gap: var(--space-3);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
+  background: var(--surface-card);
+  padding: var(--space-3);
 }
 .dd-case-title {
-  font-family: var(--font-display);
-  font-size: 0.88rem;
-  font-weight: 800;
+  font-size: var(--fs-body);
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-snug);
   color: var(--text-primary);
 }
 .dd-chip {
-  font-size: 0.64rem;
-  font-weight: 800;
+  display: inline-block;
+  font-size: var(--fs-overline);
+  font-weight: var(--fw-semibold);
+  letter-spacing: var(--ls-label);
   text-transform: uppercase;
-  letter-spacing: 0.05em;
-  padding: 0.08rem 0.4rem;
-  border-radius: 999px;
-  border: 1px solid color-mix(in srgb, var(--primary) 35%, var(--border));
-  background: color-mix(in srgb, var(--primary) 12%, var(--surface));
-  color: var(--text-primary);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-selected);
+  background: var(--primary-soft);
+  color: var(--primary-ink);
   vertical-align: middle;
 }
 .dd-chip-quiet {
-  border-color: var(--border);
-  background: var(--surface-muted);
-  color: var(--text-tertiary);
+  border-color: var(--border-primary);
+  background: var(--surface-section);
+  color: var(--text-body-secondary);
 }
 .dd-btn {
-  font-size: 0.78rem;
-  font-weight: 700;
-  padding: 0.4rem 0.8rem;
-  border-radius: 999px;
-  border: 1px solid var(--border);
-  background: var(--surface);
-  color: var(--text-primary);
-  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  min-height: var(--control-height-sm);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-control);
+  border: 1px solid var(--border-primary);
+  background: var(--surface-card);
+  color: var(--text-body);
+  font-size: var(--fs-button);
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-snug);
   white-space: nowrap;
+  cursor: pointer;
   align-self: flex-start;
+  transition:
+    background-color var(--motion-fast) var(--ease-standard),
+    border-color var(--motion-fast) var(--ease-standard),
+    color var(--motion-fast) var(--ease-standard);
 }
 .dd-btn:hover {
-  background: var(--surface-hover);
+  background: var(--surface-interactive);
+  border-color: var(--border-strong);
 }
 .dd-btn:focus-visible {
-  outline: 2px solid var(--primary);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
+  box-shadow: 0 0 0 4px var(--ring);
+}
+.dd-btn:disabled {
+  background: var(--disabled-bg);
+  border-color: var(--disabled-border);
+  color: var(--disabled-fg);
+  cursor: not-allowed;
 }
 .dd-btn-primary {
-  background: var(--primary);
-  border-color: var(--primary);
-  color: var(--primary-contrast);
+  background: var(--brand-primary);
+  border-color: var(--brand-primary);
+  color: var(--brand-on-primary);
 }
 .dd-btn-primary:hover {
-  background: var(--primary);
-  opacity: 0.92;
+  background: var(--brand-primary-hover);
+  border-color: var(--brand-primary-hover);
+  color: var(--brand-on-primary-hover);
+}
+.dd-btn-primary:disabled {
+  color: var(--brand-on-primary);
+  opacity: 0.6;
 }
 .dd-btn-danger {
-  color: var(--danger);
+  background: transparent;
+  border-color: var(--border-primary);
+  color: var(--danger-ink);
+}
+.dd-btn-danger:hover {
+  background: var(--danger-bg);
+  border-color: var(--danger-border);
+  color: var(--danger-ink);
 }
 .dd-empty {
-  border: 1px dashed var(--border);
-  border-radius: var(--radius-lg);
-  padding: 1rem;
+  border: 1px dashed var(--border-primary);
+  border-radius: var(--radius-card);
+  padding: var(--space-4);
   text-align: center;
-  font-size: 0.82rem;
-  color: var(--text-tertiary);
+  font-size: var(--fs-body-sm);
+  line-height: var(--lh-body);
+  color: var(--text-body-tertiary);
 }
 .dd-empty-title {
-  font-family: var(--font-display);
-  font-weight: 800;
+  font-weight: var(--fw-semibold);
   color: var(--text-primary);
-  margin-bottom: 0.3rem;
+  margin-bottom: var(--space-1);
 }
 .dd-empty p {
-  margin: 0 0 0.6rem;
+  margin: 0 0 var(--space-2);
 }
 .dd-attempt {
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  background: var(--surface-muted);
-  padding: 0.9rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
+  background: var(--surface-section);
+  padding: var(--space-4);
   display: flex;
   flex-direction: column;
-  gap: 0.7rem;
+  gap: var(--space-3);
 }
 .dd-attempt-head {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 0.8rem;
+  gap: var(--space-3);
   flex-wrap: wrap;
 }
 .dd-clock {
-  font-family: var(--font-mono, monospace);
+  font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
-  font-weight: 800;
-  font-size: 1.1rem;
+  letter-spacing: var(--ls-data);
+  font-weight: var(--fw-semibold);
+  font-size: var(--fs-body-lg);
   color: var(--text-primary);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 0.15rem 0.55rem;
-  background: var(--surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-control);
+  padding: 0 var(--space-2);
+  background: var(--surface-input);
 }
 .dd-prompt {
   margin: 0;
-  font-size: 0.9rem;
-  line-height: 1.6;
+  font-size: var(--fs-body);
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-body);
   color: var(--text-primary);
-  font-weight: 600;
 }
 .dd-two-col {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-  gap: 0.8rem;
+  gap: var(--space-3);
 }
 .dd-h3 {
-  font-size: 0.74rem;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--text-tertiary);
-  margin: 0 0 0.35rem;
+  margin: 0 0 var(--space-2);
 }
 .dd-list {
   margin: 0;
-  padding-left: 1.1rem;
-  font-size: 0.8rem;
-  line-height: 1.6;
-  color: var(--text-secondary);
+  padding-left: var(--space-5);
+  font-size: var(--fs-body-sm);
+  line-height: var(--lh-body);
+  color: var(--text-body-secondary);
 }
 .dd-label {
   display: flex;
   flex-direction: column;
-  gap: 0.35rem;
-  font-size: 0.74rem;
-  font-weight: 700;
-  color: var(--text-secondary);
+  gap: var(--space-1);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-semibold);
+  color: var(--text-body-secondary);
 }
+/* Field surface/border/focus are owned by design-system.css. */
 .dd-label textarea {
   font: inherit;
-  font-size: 0.84rem;
-  font-weight: 500;
-  line-height: 1.6;
-  padding: 0.6rem 0.7rem;
-  border-radius: 10px;
-  border: 1px solid var(--border);
-  background: var(--surface);
-  color: var(--text-primary);
+  font-size: var(--fs-body-sm);
+  font-weight: var(--fw-regular);
+  line-height: var(--lh-body);
+  padding: var(--space-2) var(--space-3);
   resize: vertical;
-}
-.dd-label textarea:focus {
-  outline: none;
-  border-color: var(--primary);
 }
 .dd-rubric {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: var(--space-2);
 }
 .dd-rubric-item {
   margin: 0;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 0.6rem 0.75rem;
-  background: var(--surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
+  padding: var(--space-3);
+  background: var(--surface-card);
 }
 .dd-rubric-item legend {
-  font-size: 0.8rem;
-  font-weight: 800;
+  font-size: var(--fs-body-sm);
+  font-weight: var(--fw-semibold);
   color: var(--text-primary);
-  padding: 0 0.3rem;
+  padding: 0 var(--space-1);
 }
 .dd-anchors {
-  margin: 0.2rem 0 0.45rem;
-  padding-left: 1.1rem;
-  font-size: 0.76rem;
-  line-height: 1.55;
-  color: var(--text-tertiary);
+  margin: var(--space-1) 0 var(--space-2);
+  padding-left: var(--space-5);
+  font-size: var(--fs-caption);
+  line-height: var(--lh-body);
+  color: var(--text-body-tertiary);
 }
 .dd-scale {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.4rem 0.9rem;
+  gap: var(--space-1) var(--space-3);
 }
 .dd-scale-option {
   display: inline-flex;
   align-items: center;
-  gap: 0.3rem;
-  font-size: 0.76rem;
-  font-weight: 600;
-  color: var(--text-secondary);
+  gap: var(--space-1);
+  font-size: var(--fs-body-sm);
+  font-weight: var(--fw-medium);
+  color: var(--text-body-secondary);
 }
 .dd-scale-option input {
-  accent-color: var(--primary);
+  accent-color: var(--brand-primary);
 }
 .dd-concepts {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.4rem 0.9rem;
+  gap: var(--space-1) var(--space-3);
 }
 .dd-concept {
   display: inline-flex;
   align-items: center;
-  gap: 0.3rem;
-  font-size: 0.78rem;
-  color: var(--text-secondary);
+  gap: var(--space-1);
+  font-size: var(--fs-body-sm);
+  color: var(--text-body-secondary);
 }
 .dd-concept input {
-  accent-color: var(--primary);
+  accent-color: var(--brand-primary);
 }
 .dd-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  gap: var(--space-2);
 }
 .dd-result {
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  background: var(--surface-muted);
-  padding: 0.9rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
+  background: var(--surface-section);
+  padding: var(--space-4);
 }
 .dd-result-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.6rem;
-  font-size: 0.88rem;
+  gap: var(--space-2);
+  font-size: var(--fs-body-sm);
   color: var(--text-primary);
 }
 .dd-score {
-  font-family: var(--font-display);
-  font-size: 1.2rem;
-  font-weight: 800;
+  font-size: var(--fs-h3);
+  font-weight: var(--fw-bold);
+  color: var(--text-primary);
 }
 .dd-scores {
   list-style: none;
-  margin: 0.6rem 0 0;
+  margin: var(--space-3) 0 0;
   padding: 0;
-  font-size: 0.8rem;
+  font-size: var(--fs-body-sm);
 }
 .dd-scores li {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.6rem;
-  padding: 0.3rem 0;
-  border-bottom: 1px solid var(--border);
-  color: var(--text-secondary);
+  gap: var(--space-2);
+  padding: var(--space-1) 0;
+  border-bottom: 1px solid var(--border-divider);
+  color: var(--text-body-secondary);
 }
 .dd-scores li:last-child {
   border-bottom: none;
 }
+.dd-result .dd-actions {
+  margin-top: var(--space-3);
+}
 .dd-score-cell {
-  font-weight: 700;
-  font-size: 0.74rem;
-  padding: 0.05rem 0.45rem;
-  border-radius: 999px;
-  border: 1px solid var(--border);
-  background: var(--surface);
-  color: var(--text-tertiary);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-semibold);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-section);
+  color: var(--text-body-tertiary);
 }
 .dd-score-cell[data-score="2"] {
-  border-color: color-mix(in srgb, var(--success) 45%, var(--border));
-  color: var(--success);
+  border-color: var(--success-border);
+  background: var(--success-bg);
+  color: var(--success-ink);
 }
 .dd-score-cell[data-score="1"] {
-  border-color: color-mix(in srgb, var(--warning) 45%, var(--border));
-  color: var(--warning);
+  border-color: var(--warning-border);
+  background: var(--warning-bg);
+  color: var(--warning-ink);
+}
+.dd-score-cell[data-score="0"] {
+  border-color: var(--danger-border);
+  background: var(--danger-bg);
+  color: var(--danger-ink);
 }
 .dd-follow {
-  margin-top: 0.6rem;
-  font-size: 0.8rem;
-  color: var(--text-secondary);
+  margin-top: var(--space-3);
+  font-size: var(--fs-body-sm);
+  color: var(--text-body-secondary);
 }
 .dd-follow summary {
   cursor: pointer;
-  font-weight: 700;
+  font-weight: var(--fw-semibold);
   color: var(--text-primary);
+  border-radius: var(--radius-control);
+}
+.dd-follow summary:hover {
+  color: var(--text-link);
+}
+.dd-follow summary:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px var(--ring);
 }
 .dd-history {
-  border-top: 1px solid var(--border);
-  padding-top: 0.7rem;
+  border-top: 1px solid var(--border-divider);
+  padding-top: var(--space-3);
 }
 .dd-history-head {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 0.6rem;
+  gap: var(--space-2);
   flex-wrap: wrap;
 }
 .dd-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.76rem;
-  margin-top: 0.3rem;
+  font-size: var(--fs-caption);
+  margin-top: var(--space-1);
 }
 .dd-table th,
 .dd-table td {
   text-align: left;
-  padding: 0.35rem 0.45rem;
-  border-bottom: 1px solid var(--border);
-  color: var(--text-secondary);
+  padding: var(--space-1) var(--space-2);
+  border-bottom: 1px solid var(--border-divider);
+  color: var(--text-body-secondary);
 }
 .dd-table th {
-  font-size: 0.66rem;
+  font-size: var(--fs-overline);
   text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--text-tertiary);
+  letter-spacing: var(--ls-label);
+  color: var(--text-body-tertiary);
 }
 .dd-muted {
-  color: var(--text-tertiary);
+  color: var(--text-body-secondary);
+}
+.dd-dim {
+  color: var(--text-body-tertiary);
 }
 .dd-small {
-  font-size: 0.74rem;
-  line-height: 1.5;
-  margin: 0.25rem 0 0;
+  font-size: var(--fs-caption);
+  line-height: var(--lh-body);
+  margin: var(--space-1) 0 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dd-btn {
+    transition: none;
+  }
 }
 @media (max-width: 640px) {
   .dd-case {

@@ -1,294 +1,339 @@
-/* Speak Drill (src/speak-drill-widget.js) — scoped .sd- styles only. */
+/* ============================================================================
+   Speak Drill — styles/speak-drill.css
+   Scoped to .sd-* only, token-only values (see recall-deck.css header notes).
+
+   Cascade notes: ARISE owns h2/h3 sizing, paragraph colour and field surfaces;
+   this sheet deliberately does not re-declare them. Secondary text uses
+   `*-muted` (the app-wide suffix), tertiary metadata uses `*-dim`.
+   ========================================================================== */
+
 .sd-shell {
   display: flex;
   flex-direction: column;
-  gap: 0.9rem;
+  gap: var(--space-4);
 }
 .sd-head {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 1rem;
+  gap: var(--space-4);
   flex-wrap: wrap;
 }
 .sd-title {
-  font-family: var(--font-display);
-  font-size: 1.15rem;
-  font-weight: 800;
-  color: var(--text-primary);
-  margin: 0 0 0.2rem;
+  margin: 0 0 var(--space-1);
 }
 .sd-sub {
   margin: 0;
   max-width: 64ch;
-  font-size: 0.8rem;
-  line-height: 1.55;
-  color: var(--text-tertiary);
+  font-size: var(--fs-body-sm);
+  line-height: var(--lh-body);
+  color: var(--text-body-secondary);
 }
 .sd-notice {
   margin: 0;
-  padding: 0.55rem 0.75rem;
-  border-radius: 10px;
-  border: 1px solid var(--border);
-  background: var(--surface-muted);
-  color: var(--text-secondary);
-  font-size: 0.8rem;
-  line-height: 1.5;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-control);
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-section);
+  color: var(--text-body-secondary);
+  font-size: var(--fs-body-sm);
+  line-height: var(--lh-body);
+}
+.sd-notice[data-tone="success"] {
+  border-color: var(--success-border);
+  background: var(--success-bg);
+  color: var(--success-ink);
 }
 .sd-notice[data-tone="danger"] {
-  border-color: var(--danger);
-  background: color-mix(in srgb, var(--danger) 12%, var(--surface));
-  color: var(--text-primary);
+  border-color: var(--danger-border);
+  background: var(--danger-bg);
+  color: var(--danger-ink);
 }
 .sd-controls {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-  gap: 0.7rem;
+  gap: var(--space-3);
   align-items: end;
+}
+/* The primary action belongs on its own row, not inside a field column. */
+.sd-controls > .sd-btn {
+  grid-column: 1 / -1;
+  justify-self: start;
 }
 .sd-label {
   display: flex;
   flex-direction: column;
-  gap: 0.3rem;
-  font-size: 0.74rem;
-  font-weight: 700;
-  color: var(--text-secondary);
+  gap: var(--space-1);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-semibold);
+  color: var(--text-body-secondary);
 }
+/* Field surface/border/focus are owned by design-system.css. */
 .sd-label select,
 .sd-label input {
   font: inherit;
-  font-size: 0.82rem;
-  font-weight: 500;
-  padding: 0.45rem 0.6rem;
-  border-radius: 10px;
-  border: 1px solid var(--border);
-  background: var(--surface);
-  color: var(--text-primary);
-}
-.sd-label select:focus,
-.sd-label input:focus {
-  outline: none;
-  border-color: var(--primary);
+  font-size: var(--fs-body-sm);
+  font-weight: var(--fw-regular);
+  padding: var(--space-2) var(--space-3);
 }
 .sd-check {
   grid-column: 1 / -1;
   display: flex;
-  gap: 0.5rem;
-  align-items: flex-start;
-  font-size: 0.78rem;
-  color: var(--text-secondary);
-  line-height: 1.45;
+  gap: var(--space-2);
+  align-items: center;
+  font-size: var(--fs-caption);
+  line-height: var(--lh-body);
+  color: var(--text-body-secondary);
 }
 .sd-check input {
-  margin-top: 0.15rem;
-  accent-color: var(--primary);
+  margin: 0;
+  accent-color: var(--brand-primary);
 }
 .sd-btn {
-  font-size: 0.78rem;
-  font-weight: 700;
-  padding: 0.45rem 0.85rem;
-  border-radius: 999px;
-  border: 1px solid var(--border);
-  background: var(--surface);
-  color: var(--text-primary);
-  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  min-height: var(--control-height-sm);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-control);
+  border: 1px solid var(--border-primary);
+  background: var(--surface-card);
+  color: var(--text-body);
+  font-size: var(--fs-button);
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-snug);
   white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--motion-fast) var(--ease-standard),
+    border-color var(--motion-fast) var(--ease-standard),
+    color var(--motion-fast) var(--ease-standard);
 }
 .sd-btn:hover {
-  background: var(--surface-hover);
+  background: var(--surface-interactive);
+  border-color: var(--border-strong);
 }
 .sd-btn:focus-visible {
-  outline: 2px solid var(--primary);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
+  box-shadow: 0 0 0 4px var(--ring);
 }
 .sd-btn:disabled {
-  opacity: 0.5;
+  background: var(--disabled-bg);
+  border-color: var(--disabled-border);
+  color: var(--disabled-fg);
   cursor: not-allowed;
 }
 .sd-btn-primary {
-  background: var(--primary);
-  border-color: var(--primary);
-  color: var(--primary-contrast);
+  background: var(--brand-primary);
+  border-color: var(--brand-primary);
+  color: var(--brand-on-primary);
 }
 .sd-btn-primary:hover {
-  opacity: 0.92;
-  background: var(--primary);
+  background: var(--brand-primary-hover);
+  border-color: var(--brand-primary-hover);
+  color: var(--brand-on-primary-hover);
+}
+.sd-btn-primary:disabled {
+  color: var(--brand-on-primary);
+  opacity: 0.6;
 }
 .sd-btn-danger {
-  color: var(--danger);
+  background: transparent;
+  border-color: var(--border-primary);
+  color: var(--danger-ink);
+}
+.sd-btn-danger:hover {
+  background: var(--danger-bg);
+  border-color: var(--danger-border);
+  color: var(--danger-ink);
 }
 .sd-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-top: 0.7rem;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
 }
 .sd-live {
-  border: 1px solid color-mix(in srgb, var(--danger) 40%, var(--border));
-  border-radius: var(--radius-lg);
-  background: var(--surface-muted);
-  padding: 1rem;
+  border: 1px solid var(--danger-border);
+  border-radius: var(--radius-card);
+  background: var(--surface-section);
+  padding: var(--space-4);
 }
 .sd-live-top {
   display: flex;
   align-items: center;
-  gap: 0.45rem;
-  font-size: 0.82rem;
+  gap: var(--space-2);
+  font-size: var(--fs-body-sm);
   color: var(--text-primary);
 }
 .sd-rec-dot {
   width: 9px;
   height: 9px;
-  border-radius: 999px;
-  background: var(--danger);
-  animation: sd-pulse 1.4s ease-in-out infinite;
+  border-radius: var(--radius-pill);
+  background: var(--danger-fg);
+  animation: sd-pulse 1.4s var(--ease-standard, ease) infinite;
 }
 .sd-countdown {
   margin-left: auto;
-  font-family: var(--font-mono, monospace);
+  font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
-  font-weight: 800;
-  font-size: 1rem;
+  letter-spacing: var(--ls-data);
+  font-weight: var(--fw-semibold);
+  font-size: var(--fs-body-lg);
   color: var(--text-primary);
 }
 .sd-question {
-  font-family: var(--font-display);
-  font-size: 1rem;
-  font-weight: 700;
-  line-height: 1.5;
+  font-size: var(--fs-body-lg);
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-snug);
   color: var(--text-primary);
-  margin: 0.6rem 0 0.4rem;
+  margin: var(--space-3) 0 var(--space-2);
 }
 .sd-transcript {
-  margin-top: 0.7rem;
+  margin-top: var(--space-3);
   min-height: 3.5rem;
-  padding: 0.65rem 0.75rem;
-  border-radius: 10px;
-  border: 1px solid var(--border);
-  background: var(--surface);
-  font-size: 0.84rem;
-  line-height: 1.6;
-  color: var(--text-secondary);
+  padding: var(--space-3);
+  border-radius: var(--radius-control);
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-input);
+  font-size: var(--fs-body-sm);
+  line-height: var(--lh-body);
+  color: var(--text-body-secondary);
 }
 .sd-partial {
-  color: var(--text-tertiary);
+  color: var(--text-body-tertiary);
   font-style: italic;
 }
 .sd-muted {
-  color: var(--text-tertiary);
+  color: var(--text-body-secondary);
+}
+.sd-dim {
+  color: var(--text-body-tertiary);
 }
 .sd-small {
-  font-size: 0.74rem;
-  line-height: 1.5;
-  margin: 0.35rem 0 0;
+  font-size: var(--fs-caption);
+  line-height: var(--lh-body);
+  margin: var(--space-1) 0 0;
 }
 .sd-chip {
-  font-size: 0.7rem;
-  font-weight: 800;
-  padding: 0.12rem 0.5rem;
-  border-radius: 999px;
-  border: 1px solid var(--border);
-  background: var(--surface-muted);
-  color: var(--text-tertiary);
+  font-size: var(--fs-overline);
+  font-weight: var(--fw-semibold);
+  letter-spacing: var(--ls-label);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-primary);
+  background: var(--surface-section);
+  color: var(--text-body-secondary);
   text-transform: uppercase;
-  letter-spacing: 0.04em;
 }
 .sd-chip-live {
-  border-color: var(--danger);
-  color: var(--danger);
-  background: color-mix(in srgb, var(--danger) 10%, var(--surface));
+  border-color: var(--danger-border);
+  background: var(--danger-bg);
+  color: var(--danger-ink);
 }
 .sd-results {
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  background: var(--surface-muted);
-  padding: 1rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
+  background: var(--surface-section);
+  padding: var(--space-4);
 }
 .sd-result-head {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  font-size: 0.9rem;
+  gap: var(--space-2);
+  font-size: var(--fs-body);
   color: var(--text-primary);
 }
 .sd-metrics {
-  margin-top: 0.8rem;
+  margin-top: var(--space-4);
 }
 .sd-h3 {
-  font-size: 0.76rem;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--text-tertiary);
-  margin: 0 0 0.5rem;
+  margin: 0 0 var(--space-2);
 }
 .sd-metric-list {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-  gap: 0.5rem;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: var(--space-2);
   margin: 0;
 }
 .sd-metric-list > div {
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  background: var(--surface);
-  padding: 0.5rem 0.6rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-control);
+  background: var(--surface-card);
+  padding: var(--space-2) var(--space-3);
 }
 .sd-metric-list dt {
-  font-size: 0.68rem;
+  font-size: var(--fs-overline);
   text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--text-tertiary);
-  font-weight: 700;
+  letter-spacing: var(--ls-label);
+  color: var(--text-body-tertiary);
+  font-weight: var(--fw-semibold);
 }
 .sd-metric-list dd {
-  margin: 0.15rem 0 0;
-  font-size: 0.86rem;
-  font-weight: 700;
+  margin: var(--space-1) 0 0;
+  font-size: var(--fs-body-sm);
+  font-weight: var(--fw-semibold);
   color: var(--text-primary);
 }
 .sd-transcript-full {
-  margin-top: 0.7rem;
-  font-size: 0.8rem;
-  color: var(--text-secondary);
+  margin-top: var(--space-3);
+  font-size: var(--fs-body-sm);
+  color: var(--text-body-secondary);
 }
 .sd-transcript-full summary {
   cursor: pointer;
-  font-weight: 700;
+  font-weight: var(--fw-semibold);
   color: var(--text-primary);
+  border-radius: var(--radius-control);
+}
+.sd-transcript-full summary:hover {
+  color: var(--text-link);
+}
+.sd-transcript-full summary:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px var(--ring);
 }
 .sd-history {
-  border-top: 1px solid var(--border);
-  padding-top: 0.8rem;
+  border-top: 1px solid var(--border-divider);
+  padding-top: var(--space-3);
 }
 .sd-history-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.5rem;
+  gap: var(--space-2);
 }
 .sd-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.76rem;
-  margin-top: 0.4rem;
+  font-size: var(--fs-caption);
+  margin-top: var(--space-2);
 }
 .sd-table caption {
   text-align: left;
+  padding-bottom: var(--space-2);
+  font-size: var(--fs-overline);
+  font-weight: var(--fw-semibold);
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
+  color: var(--text-body-tertiary);
 }
 .sd-table th,
 .sd-table td {
-  border-bottom: 1px solid var(--border);
-  padding: 0.4rem 0.5rem;
+  border-bottom: 1px solid var(--border-divider);
+  padding: var(--space-1) var(--space-2);
   text-align: left;
-  color: var(--text-secondary);
+  color: var(--text-body-secondary);
   vertical-align: top;
 }
 .sd-table th {
-  font-size: 0.68rem;
+  font-size: var(--fs-overline);
   text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--text-tertiary);
+  letter-spacing: var(--ls-label);
+  color: var(--text-body-tertiary);
 }
 .sd-table td:nth-child(3) {
   max-width: 28ch;
@@ -303,6 +348,9 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .sd-btn {
+    transition: none;
+  }
   .sd-rec-dot {
     animation: none;
   }

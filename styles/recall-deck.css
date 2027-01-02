@@ -1,258 +1,300 @@
-/* Recall Deck (src/recall-deck-widget.js) — scoped .rd- styles only. */
+/* ============================================================================
+   Recall Deck — styles/recall-deck.css
+   Scoped to .rd-* only. Every value below is an ARISE token from
+   styles/design-system.css + styles/typography-upgrade.css; there are no
+   literal colours, no ad-hoc radii and no off-scale spacing in this file.
+
+   Cascade notes (deliberate, do not "fix" by re-declaring):
+     * typography-upgrade.css owns h1–h6 sizes/weights and paragraph colours,
+       design-system.css owns field surfaces, focus rings and elevation.
+       Both load AFTER this sheet, so this sheet only sets margins, layout,
+       and the roles those sheets do not cover.
+     * `*-muted` is an app-wide suffix (typography-upgrade.css) that always
+       resolves to secondary text, so tertiary metadata uses `*-dim`.
+   ========================================================================== */
+
 .rd-card {
   display: block;
 }
 .rd-shell {
   display: flex;
   flex-direction: column;
-  gap: 0.9rem;
+  gap: var(--space-4);
 }
 .rd-head {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 1rem;
+  gap: var(--space-4);
   flex-wrap: wrap;
 }
+/* ARISE renders <h2>/<h3> from the shared type scale; only margins live here. */
 .rd-title {
-  font-family: var(--font-display);
-  font-size: 1.15rem;
-  font-weight: 800;
-  color: var(--text-primary);
-  margin: 0 0 0.2rem;
+  margin: 0 0 var(--space-1);
 }
 .rd-sub {
   margin: 0;
-  font-size: 0.8rem;
-  line-height: 1.55;
-  color: var(--text-tertiary);
-  max-width: 62ch;
+  max-width: 64ch;
+  font-size: var(--fs-body-sm);
+  line-height: var(--lh-body);
+  color: var(--text-body-secondary);
 }
 .rd-due-badge {
-  font-size: 0.78rem;
-  font-weight: 800;
-  padding: 0.3rem 0.7rem;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--primary) 16%, var(--surface));
-  border: 1px solid color-mix(in srgb, var(--primary) 40%, var(--border));
-  color: var(--text-primary);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-semibold);
+  letter-spacing: var(--ls-label);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--primary-soft);
+  border: 1px solid var(--border-selected);
+  color: var(--primary-ink);
   white-space: nowrap;
 }
 .rd-notice {
   margin: 0;
-  padding: 0.55rem 0.75rem;
-  border-radius: 10px;
-  font-size: 0.8rem;
-  border: 1px solid var(--border);
-  background: var(--surface-muted);
-  color: var(--text-secondary);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-control);
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-section);
+  color: var(--text-body-secondary);
+  font-size: var(--fs-body-sm);
+  line-height: var(--lh-body);
 }
 .rd-notice[data-tone="success"] {
-  border-color: var(--success);
-  background: color-mix(in srgb, var(--success) 12%, var(--surface));
-  color: var(--text-primary);
+  border-color: var(--success-border);
+  background: var(--success-bg);
+  color: var(--success-ink);
 }
 .rd-notice[data-tone="danger"] {
-  border-color: var(--danger);
-  background: color-mix(in srgb, var(--danger) 12%, var(--surface));
-  color: var(--text-primary);
+  border-color: var(--danger-border);
+  background: var(--danger-bg);
+  color: var(--danger-ink);
 }
 .rd-summary {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem 1rem;
+  gap: var(--space-2) var(--space-4);
   align-items: baseline;
-  font-size: 0.86rem;
-  color: var(--text-secondary);
+  font-size: var(--fs-body-sm);
+  line-height: var(--lh-body);
+  color: var(--text-body-secondary);
 }
 .rd-summary strong {
-  color: var(--text-primary);
+  color: var(--text-body);
+  font-weight: var(--fw-semibold);
 }
 .rd-question {
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  background: var(--surface-muted);
-  padding: 1rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
+  background: var(--surface-section);
+  padding: var(--space-4);
 }
 .rd-meta {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.4rem;
+  gap: var(--space-1) var(--space-2);
   align-items: center;
-  font-size: 0.72rem;
+  font-size: var(--fs-overline);
+  line-height: var(--lh-snug);
 }
 .rd-chip {
-  border-radius: 999px;
-  padding: 0.12rem 0.5rem;
-  font-weight: 700;
-  background: color-mix(in srgb, var(--primary) 14%, var(--surface));
-  border: 1px solid color-mix(in srgb, var(--primary) 30%, var(--border));
-  color: var(--text-primary);
+  border-radius: var(--radius-pill);
+  padding: 0 var(--space-2);
+  font-size: var(--fs-overline);
+  font-weight: var(--fw-semibold);
+  letter-spacing: var(--ls-label);
+  background: var(--primary-soft);
+  border: 1px solid var(--border-selected);
+  color: var(--primary-ink);
 }
 .rd-chip-quiet {
-  background: var(--surface);
-  border-color: var(--border);
-  color: var(--text-tertiary);
-  font-weight: 600;
+  background: var(--surface-section);
+  border-color: var(--border-primary);
+  color: var(--text-body-secondary);
 }
 .rd-prompt {
-  font-family: var(--font-display);
-  font-size: 1.02rem;
-  font-weight: 700;
-  line-height: 1.5;
+  font-size: var(--fs-body-lg);
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-snug);
   color: var(--text-primary);
-  margin: 0.6rem 0 0.75rem;
+  margin: var(--space-3) 0 var(--space-3);
 }
 .rd-guidance {
-  margin: 0.6rem 0 0;
-  padding: 0.6rem 0.75rem;
-  border-left: 3px solid var(--primary);
-  background: var(--surface);
-  border-radius: 0 10px 10px 0;
-  font-size: 0.82rem;
-  line-height: 1.6;
-  color: var(--text-secondary);
+  margin: var(--space-3) 0 0;
+  padding: var(--space-3) var(--space-4);
+  border-inline-start: 3px solid var(--brand-primary);
+  background: var(--surface-card);
+  border-radius: var(--radius-control);
+  font-size: var(--fs-body-sm);
+  line-height: var(--lh-body);
+  color: var(--text-body-secondary);
 }
 .rd-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  gap: var(--space-2);
   align-items: center;
-  margin-top: 0.8rem;
+  margin-top: var(--space-3);
 }
+/* Shared control spec for all four addon widgets: 8px control radius,
+   32px minimum height, token-driven hover/focus/disabled states. */
 .rd-btn {
-  font-size: 0.78rem;
-  font-weight: 700;
-  padding: 0.42rem 0.8rem;
-  border-radius: 999px;
-  border: 1px solid var(--border);
-  background: var(--surface);
-  color: var(--text-primary);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--control-height-sm);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-control);
+  border: 1px solid var(--border-primary);
+  background: var(--surface-card);
+  color: var(--text-body);
+  font-size: var(--fs-button);
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-snug);
   cursor: pointer;
+  transition:
+    background-color var(--motion-fast) var(--ease-standard),
+    border-color var(--motion-fast) var(--ease-standard),
+    color var(--motion-fast) var(--ease-standard);
 }
 .rd-btn:hover {
-  background: var(--surface-hover);
+  background: var(--surface-interactive);
+  border-color: var(--border-strong);
 }
 .rd-btn:focus-visible {
-  outline: 2px solid var(--primary);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
+  box-shadow: 0 0 0 4px var(--ring);
 }
 .rd-btn span {
-  opacity: 0.65;
-  font-weight: 600;
-  margin-left: 0.2rem;
+  color: var(--text-body-tertiary);
+  font-weight: var(--fw-medium);
 }
 .rd-btn-primary {
-  background: var(--primary);
-  border-color: var(--primary);
-  color: var(--primary-contrast);
+  background: var(--brand-primary);
+  border-color: var(--brand-primary);
+  color: var(--brand-on-primary);
 }
 .rd-btn-primary:hover {
-  background: var(--primary);
-  opacity: 0.92;
+  background: var(--brand-primary-hover);
+  border-color: var(--brand-primary-hover);
+  color: var(--brand-on-primary-hover);
+}
+.rd-btn-primary span {
+  color: inherit;
 }
 .rd-btn-quiet {
   background: transparent;
-  color: var(--info);
   border-color: transparent;
-  padding-left: 0.35rem;
+  color: var(--text-link);
+  padding-inline: var(--space-2);
 }
 .rd-btn-quiet:hover {
-  background: var(--surface-hover);
+  background: var(--surface-interactive);
+  border-color: transparent;
+  color: var(--text-link-hover);
 }
 .rd-btn-danger {
-  color: var(--danger);
-  border-color: var(--border);
+  color: var(--danger-ink);
+}
+.rd-btn-danger:hover {
+  background: var(--danger-bg);
+  border-color: var(--danger-border);
+  color: var(--danger-ink);
 }
 .rd-btn-again {
-  border-color: color-mix(in srgb, var(--danger) 45%, var(--border));
-  color: var(--text-primary);
+  border-color: var(--danger-border);
 }
 .rd-btn-easy {
-  border-color: color-mix(in srgb, var(--success) 45%, var(--border));
+  border-color: var(--success-border);
 }
 .rd-btn:disabled {
-  opacity: 0.5;
+  background: var(--disabled-bg);
+  border-color: var(--disabled-border);
+  color: var(--disabled-fg);
   cursor: not-allowed;
 }
+.rd-btn:disabled:hover {
+  background: var(--disabled-bg);
+  border-color: var(--disabled-border);
+}
+.rd-btn-primary:disabled {
+  color: var(--brand-on-primary);
+  opacity: 0.6;
+}
 .rd-muted {
-  color: var(--text-tertiary);
+  color: var(--text-body-secondary);
+}
+/* Tertiary role. Not `-muted`: that suffix is reserved app-wide. */
+.rd-dim {
+  color: var(--text-body-tertiary);
 }
 .rd-small {
-  font-size: 0.74rem;
-  line-height: 1.5;
+  font-size: var(--fs-caption);
+  line-height: var(--lh-body);
 }
 .rd-empty {
-  border: 1px dashed var(--border);
-  border-radius: var(--radius-lg);
-  padding: 1.2rem;
+  border: 1px dashed var(--border-primary);
+  border-radius: var(--radius-card);
+  padding: var(--space-5);
   text-align: center;
-  color: var(--text-tertiary);
-  font-size: 0.82rem;
-  line-height: 1.6;
+  color: var(--text-body-tertiary);
+  font-size: var(--fs-body-sm);
+  line-height: var(--lh-body);
 }
 .rd-empty-title {
-  font-family: var(--font-display);
-  font-weight: 800;
+  font-weight: var(--fw-semibold);
   color: var(--text-primary);
-  margin-bottom: 0.35rem;
+  margin-bottom: var(--space-1);
 }
 .rd-empty p {
-  margin: 0 auto 0.8rem;
+  margin: 0 auto var(--space-3);
   max-width: 60ch;
 }
 .rd-stack {
   display: flex;
   flex-direction: column;
-  gap: 0.9rem;
+  gap: var(--space-4);
 }
 .rd-deck-tools {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 0.75rem;
+  gap: var(--space-3);
 }
 .rd-deck-tools > div {
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  background: var(--surface-muted);
-  padding: 0.8rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
+  background: var(--surface-section);
+  padding: var(--space-3);
   display: flex;
   flex-direction: column;
-  gap: 0.45rem;
+  gap: var(--space-2);
   align-items: flex-start;
 }
 .rd-tool-title {
-  font-weight: 800;
-  font-size: 0.84rem;
+  font-size: var(--fs-body-sm);
+  font-weight: var(--fw-semibold);
   color: var(--text-primary);
 }
 .rd-label {
   display: flex;
   flex-direction: column;
-  gap: 0.3rem;
-  font-size: 0.74rem;
-  font-weight: 700;
-  color: var(--text-secondary);
+  gap: var(--space-1);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-semibold);
+  color: var(--text-body-secondary);
   max-width: 100%;
 }
+/* Surface, border and focus ring for fields are owned by design-system.css. */
 .rd-label input,
 .rd-label select,
 .rd-label textarea {
-  font: inherit;
-  font-size: 0.82rem;
-  font-weight: 500;
-  padding: 0.45rem 0.6rem;
-  border-radius: 10px;
-  border: 1px solid var(--border);
-  background: var(--surface);
-  color: var(--text-primary);
   width: 100%;
-}
-.rd-label input:focus,
-.rd-label select:focus,
-.rd-label textarea:focus {
-  outline: none;
-  border-color: var(--primary);
+  font: inherit;
+  font-size: var(--fs-body-sm);
+  font-weight: var(--fw-regular);
+  line-height: var(--lh-body);
+  padding: var(--space-2) var(--space-3);
 }
 .rd-card-list {
   list-style: none;
@@ -260,32 +302,32 @@
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.35rem;
+  gap: var(--space-1);
   max-height: 420px;
   overflow-y: auto;
 }
 .rd-card-row {
   display: flex;
-  gap: 0.75rem;
+  gap: var(--space-3);
   justify-content: space-between;
   align-items: flex-start;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 0.55rem 0.7rem;
-  background: var(--surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
+  padding: var(--space-2) var(--space-3);
+  background: var(--surface-card);
 }
 .rd-card-main {
   min-width: 0;
 }
 .rd-card-prompt {
-  font-size: 0.82rem;
-  font-weight: 600;
+  font-size: var(--fs-body-sm);
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-snug);
   color: var(--text-primary);
-  line-height: 1.45;
 }
 .rd-card-actions {
   display: flex;
-  gap: 0.3rem;
+  gap: var(--space-1);
   flex-shrink: 0;
   flex-wrap: wrap;
   justify-content: flex-end;
@@ -293,81 +335,84 @@
 .rd-form {
   display: flex;
   flex-direction: column;
-  gap: 0.7rem;
+  gap: var(--space-3);
   max-width: 720px;
 }
 .rd-stats {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-  gap: 0.7rem;
+  gap: var(--space-3);
 }
 .rd-stat {
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  background: var(--surface-muted);
-  padding: 0.75rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
+  background: var(--surface-section);
+  padding: var(--space-3);
 }
 .rd-stat-value {
-  font-family: var(--font-display);
-  font-size: 1.35rem;
-  font-weight: 800;
+  font-size: var(--fs-h2);
+  font-weight: var(--fw-semibold);
   color: var(--text-primary);
-  line-height: 1.1;
+  line-height: var(--lh-tight);
 }
 .rd-two-col {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 1rem;
-  margin-top: 0.9rem;
+  gap: var(--space-4);
+  margin-top: var(--space-4);
 }
 .rd-h3 {
-  font-size: 0.8rem;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--text-tertiary);
-  margin: 0 0 0.5rem;
+  margin: 0 0 var(--space-2);
 }
 .rd-source-list {
   list-style: none;
   margin: 0;
   padding: 0;
-  font-size: 0.8rem;
+  /* Keep the label and its count in one glance instead of pushing the number
+     to the far edge of a wide column. */
+  max-width: 18rem;
+  font-size: var(--fs-body-sm);
 }
 .rd-source-list li {
   display: flex;
   justify-content: space-between;
-  gap: 0.5rem;
-  padding: 0.3rem 0;
-  border-bottom: 1px solid var(--border);
-  color: var(--text-secondary);
+  gap: var(--space-2);
+  padding: var(--space-1) 0;
+  border-bottom: 1px solid var(--border-divider);
+  color: var(--text-body-secondary);
 }
 .rd-source-list li:last-child {
   border-bottom: none;
 }
 .rd-source-list strong {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--ls-data);
   color: var(--text-primary);
+  font-weight: var(--fw-semibold);
 }
 .rd-spark {
   display: flex;
   align-items: flex-end;
-  gap: 3px;
+  gap: var(--space-1);
   height: 64px;
-  padding: 0.35rem;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  background: var(--surface-muted);
+  padding: var(--space-2);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-control);
+  background: var(--surface-section);
 }
 .rd-spark-bar {
   flex: 1;
   min-width: 4px;
   height: var(--rd-h, 3%);
-  border-radius: 3px 3px 0 0;
-  background: color-mix(in srgb, var(--primary) 70%, var(--surface));
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  background: var(--chart-primary);
 }
 .rd-spark-empty {
-  background: var(--border);
-  height: 4%;
+  /* A quiet stub keeps "no reviews that day" visible as chart geometry rather
+     than an empty panel. */
+  background: var(--border-strong);
+  height: 6px;
 }
 @media (max-width: 640px) {
   .rd-card-row {
@@ -378,8 +423,7 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .rd-btn,
-  .rd-spark-bar {
+  .rd-btn {
     transition: none;
   }
 }

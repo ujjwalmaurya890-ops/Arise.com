@@ -157,3 +157,22 @@ npm run build                        # public bundle, credential guard, offline 
 The suites cover the honest-failure paths as well as the happy ones: missing and
 throwing source APIs, denied/absent speech recognition, offline pods, malformed
 cases, empty accounts, hostile note titles, duplicate slugs and the size limits.
+
+## Visual language
+
+The five features were re-styled onto the existing ARISE token contract on
+2027-01-02 — no theme file, token or shared component was changed to
+accommodate them. What was audited (hardcoded colours, typography, spacing,
+radii, shadows, hover/focus states, contrast, icon colours, theme switching,
+modals and dropdowns), what was fixed, and the numbers behind it are in
+[`VISUAL-CONSISTENCY-AUDIT-2027-01-02.md`](VISUAL-CONSISTENCY-AUDIT-2027-01-02.md).
+
+Two things that matter for future edits:
+
+- The addon cards consume the shared components rather than re-implementing
+  them: `.wnav` pill rails for tabs/filters, `.ars-progress` for progress,
+  `--focus-ring` + `--ring` for focus, `--brand-primary-hover` for primary
+  hovers (never `opacity`).
+- `styles/widget-nav.css` is now linked from `index.html`. It used to be
+  injected at runtime by the Learning page only, so `.wnav` surfaces on other
+  routes could render unstyled on a cold load.

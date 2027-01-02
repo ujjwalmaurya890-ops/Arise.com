@@ -2552,7 +2552,7 @@
       var t = u.settings.activeTab || "overview";
       if (
         ((v.innerHTML =
-          '<section class="ptx"><div class="ptx-card ptx-head"><div><h2>💼 Placement Tracker</h2><p class="ptx-muted">Applications, coding rounds, interview prep and engineering evidence in one workspace.</p></div></div><nav class="ptx-card ptx-tabs" aria-label="Placement Tracker modules">' +
+          '<section class="ptx"><div class="ptx-card ptx-head"><div><h2>💼 Placement Tracker</h2><p class="ptx-muted">Applications, coding rounds, interview prep and engineering evidence in one workspace.</p></div></div><nav class="ptx-card ptx-tabs" data-wnav-adopt="true" aria-label="Placement Tracker modules">' +
           P.map(function (i) {
             return (
               '<button class="ptx-tab" data-tab="' +

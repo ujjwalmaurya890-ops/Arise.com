@@ -5378,7 +5378,7 @@ END:VCALENDAR\r
             (ot() === "syncing" ? " disabled" : "") +
             ">" +
             (ot() === "syncing" ? "⟳ Syncing…" : "⟳ Refresh All Platforms") +
-            "</button><button class='cp-btn' data-action='export-json'>⬇ JSON</button><button class='cp-btn' data-action='export-csv'>⬇ CSV</button><button class='cp-btn' data-action='export-cp-report'>📄 Report</button><label class='cp-btn' style='display:inline-flex;align-items:center;cursor:pointer'>⬆ Import<input type='file' accept='application/json' data-action='import-file' style='display:none' /></label></div></div><div class='cp-tabs'>" +
+            "</button><button class='cp-btn' data-action='export-json'>⬇ JSON</button><button class='cp-btn' data-action='export-csv'>⬇ CSV</button><button class='cp-btn' data-action='export-cp-report'>📄 Report</button><label class='cp-btn' style='display:inline-flex;align-items:center;cursor:pointer'>⬆ Import<input type='file' accept='application/json' data-action='import-file' style='display:none' /></label></div></div><div class='cp-tabs' data-wnav-adopt='true'>" +
             xr
               .map(function (t) {
                 return (
